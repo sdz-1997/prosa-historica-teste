@@ -7,257 +7,470 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#202c30" />
+    <meta name="theme-color" content="#0B0A1F" />
     <meta name="referrer" content="no-referrer" />
-    <title>Batalha do Dia · Prosa Histórica</title>
-    <link rel="icon" href="media/rosa.svg" />
+    <title>Batalha do Dia · PROSA HISTÓRICA TV</title>
+    <link rel="icon" type="image/svg+xml" href="media/favicon.svg" />
     <link
       rel="preload"
-      href="fonts/league-gothic-latin-400-normal.woff2"
+      href="fonts/gloock-regular.ttf"
       as="font"
-      type="font/woff2"
+      type="font/ttf"
       crossorigin
     />
+    <link
+      rel="preload"
+      href="fonts/national-park-regular.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="fonts/national-park-bold.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="fonts/ibm-plex-mono-bold.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="preload" href="media/midway/abertura.webp" as="image" />
     <link rel="stylesheet" href="estilo.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <p id="demo" hidden>Versão de teste. Nada é cobrado.</p>
     <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="p-mark" viewBox="230 50 660 940">
+        <path
+          fill="currentColor"
+          fill-rule="evenodd"
+          stroke="none"
+          d="M230 380a330 330 0 1 1 220 311.127V770L230 990Zm225 0a135 135 0 1 0 270 0a135 135 0 1 0-270 0Z"
+        />
+      </symbol>
       <symbol id="arrow" viewBox="0 0 24 24">
-        <path d="M3 12h17m-7-7 7 7-7 7" />
+        <path d="M5 12h14m-6-6 6 6-6 6" />
       </symbol>
-      <symbol id="key" viewBox="0 0 24 24">
-        <circle cx="16.5" cy="7.5" r="5.5" />
-        <path d="M13 12 3 22m1-1 3 2m0-6 3 3" />
-      </symbol>
-      <symbol id="calendar" viewBox="0 0 24 24">
-        <rect x="3" y="5" width="18" height="16" rx="1" />
-        <path d="M3 10h18M8 3v4m8-4v4" />
+      <symbol id="chevron" viewBox="0 0 24 24">
+        <path d="m9 6 6 6-6 6" />
       </symbol>
       <symbol id="start" viewBox="0 0 24 24">
-        <path fill="currentColor" d="m6 4 13 8-13 8z" />
+        <path
+          fill="currentColor"
+          stroke="currentColor"
+          stroke-width="2"
+          d="m7 5.5 11.5 6.5L7 18.5z"
+        />
       </symbol>
       <symbol id="pause" viewBox="0 0 24 24">
-        <path stroke-width="4" d="M7 4v16m10-16v16" />
+        <path stroke-width="3" d="M8.5 5.5v13m7-13v13" />
       </symbol>
       <symbol id="speaker" viewBox="0 0 24 24">
-        <path d="M2 9h4l6-5v16l-6-5H2zM16 8q4 4 0 8m3-11q7 7 0 14" />
+        <path d="M3 9.5h4l5-4.5v14l-5-4.5H3zM16 8.5q3.5 3.5 0 7m3-10q6 6 0 13" />
       </symbol>
       <symbol id="mute" viewBox="0 0 24 24">
-        <path d="M2 9h4l6-5v16l-6-5H2zM16 9l6 6m0-6-6 6" />
+        <path d="M3 9.5h4l5-4.5v14l-5-4.5H3zM16 9l5.5 6m0-6-5.5 6" />
       </symbol>
       <symbol id="copy" viewBox="0 0 24 24">
-        <rect x="8" y="8" width="13" height="13" rx="1" />
-        <path d="M5 16H3V3h13v2" />
+        <rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5" />
+        <path d="M5.5 15.5h-1a1.5 1.5 0 0 1-1.5-1.5V5.5A1.5 1.5 0 0 1 4.5 4H13a1.5 1.5 0 0 1 1.5 1.5v1" />
+      </symbol>
+      <symbol id="close-x" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18" />
       </symbol>
     </svg>
+
     <header id="mast">
-      <div class="brand">
-        <img src="media/rosa.svg" alt="" width="40" height="40" />Prosa
-        Histórica
+      <div class="brand-group">
+        <div class="brand">
+          <svg class="brand-p" aria-hidden="true">
+            <use href="#p-mark" />
+          </svg>
+          <span class="brand-word"
+            ><span class="brand-prosa">PROSA</span>
+            <span class="brand-hist">HISTÓRICA TV</span></span
+          >
+        </div>
+        <p id="demo" hidden>Versão de teste. Nada é cobrado.</p>
       </div>
-      <button class="plain" id="login">
-        <svg><use href="#key" /></svg><span>Já comprei</span>
-      </button>
-      <button class="plain" id="back" hidden>
-        <svg class="reverse"><use href="#arrow" /></svg>Voltar
-      </button>
+      <div class="mast-actions">
+        <button class="pill-nav" id="login">
+          <span>Já comprei</span>
+        </button>
+        <button class="pill-nav" id="back" hidden>
+          <svg class="reverse" aria-hidden="true"><use href="#arrow" /></svg
+          ><span>Voltar</span>
+        </button>
+      </div>
     </header>
+
     <main>
       <noscript>Ative o JavaScript para jogar a Batalha do Dia.</noscript>
+
       <section
         id="stage"
-        class="spread"
-        data-state="pGuess"
+        class="scene-shell"
+        data-state="pIntro"
+        data-media="film"
+        data-clip="abertura"
         aria-labelledby="ttl"
       >
-        <div id="head">
-          <div class="date">
-            <strong>Batalha do Dia</strong
-            ><span
-              ><svg><use href="#calendar" /></svg>4 de junho de 1942</span
-            >
+        <div id="scene">
+          <div id="map">
+            <canvas
+              id="cv"
+              tabindex="-1"
+              role="img"
+              aria-label="Mapa-múndi. Arraste para mover e toque para marcar. No teclado, use as setas para mover, mais e menos para ajustar o zoom e Enter para marcar o centro."
+            ></canvas>
+            <div id="zoom" hidden>
+              <button id="zin" aria-label="Aproximar mapa">+</button
+              ><button id="zout" aria-label="Afastar mapa">−</button>
+            </div>
+            <div id="sight" aria-hidden="true"></div>
+            <output id="coords" aria-live="off" hidden></output>
           </div>
-          <h1 id="ttl">Onde foi a Batalha de Midway?</h1>
+
+          <div id="film">
+            <img
+              id="poster"
+              src="media/midway/abertura.webp"
+              alt=""
+              decoding="async"
+            />
+            <video
+              id="vidA"
+              muted
+              playsinline
+              preload="auto"
+              poster="media/midway/abertura.webp"
+              aria-hidden="true"
+            ></video>
+            <video
+              id="vidB"
+              muted
+              playsinline
+              preload="auto"
+              aria-hidden="true"
+            ></video>
+          </div>
+
+          <div id="scrim" aria-hidden="true"></div>
+          <span class="credit" id="stageCredit">Recriação</span>
         </div>
-        <div id="map">
-          <canvas
-            id="cv"
-            tabindex="0"
-            role="application"
-            aria-label="Mapa-múndi. Arraste para mover e toque para marcar. No teclado, use as setas para mover, mais e menos para ajustar o zoom e Enter para marcar o centro."
-          ></canvas>
-          <div id="zoom">
-            <button id="zin" aria-label="Aproximar mapa">+</button
-            ><button id="zout" aria-label="Afastar mapa">−</button>
+
+        <div id="overlay">
+          <div id="head">
+            <div class="plaque" id="introPlaque">
+              <span class="plaque-main">4 DE JUNHO DE 1942</span>
+            </div>
+            <h1 id="ttl">Batalha de Midway</h1>
           </div>
-          <div id="sight" aria-hidden="true"></div>
-          <div id="north" aria-hidden="true">
-            N<img src="media/rosa.svg" width="74" height="74" alt="" />
+
+          <div id="ctl">
+            <div id="pIntro" class="panel">
+              <p class="lead">
+                Ache no mapa. Depois, decida no lugar do almirante.
+              </p>
+              <div class="cta-group">
+                <button id="startGame">
+                  Jogar <svg aria-hidden="true"><use href="#arrow" /></svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="pGuess" class="panel" hidden>
+              <div id="attempt">
+                <strong id="attemptText">Tentativa 1 de 3</strong>
+                <div aria-hidden="true"><i></i><i></i><i></i></div>
+              </div>
+              <p id="msg" aria-live="polite">
+                Arraste o mapa e toque onde você acha que foi a batalha.
+              </p>
+              <div id="tries" aria-live="polite"></div>
+              <div class="actions">
+                <button id="ok" disabled>
+                  Confirmar palpite
+                  <svg aria-hidden="true"><use href="#arrow" /></svg>
+                </button>
+                <button id="skip" class="plain">Ver resposta</button>
+              </div>
+            </div>
+
+            <div id="pRes" class="panel" hidden>
+              <div class="group-head">
+                <div class="plaque" id="resPlaque">
+                  <span class="plaque-main">ATOL DE MIDWAY</span>
+                  <span class="plaque-sub">Pacífico Norte</span>
+                </div>
+                <p class="number">
+                  <span id="pts"></span> <small>pontos</small>
+                </p>
+              </div>
+              <p id="resTxt"></p>
+              <div class="cta-group">
+                <button id="go">
+                  <svg aria-hidden="true"><use href="#start" /></svg>Ver a
+                  batalha
+                </button>
+              </div>
+            </div>
+
+            <div id="pBat" class="panel" hidden>
+              <div class="bat-top">
+                <h2 id="clk" class="plaque plaque-time"></h2>
+                <div id="fleet" aria-label="Situação dos porta-aviões"></div>
+              </div>
+              <p id="cap" aria-live="polite"></p>
+              <div class="bat-bar">
+                <div class="bat-controls">
+                  <button
+                    id="play"
+                    class="circle-play"
+                    aria-label="Pausar"
+                  >
+                    <svg aria-hidden="true"><use href="#pause" /></svg
+                    ><span class="sr-only">Pausar</span>
+                  </button>
+                </div>
+                <div class="timeline">
+                  <span id="time">0:00</span>
+                  <div class="seek-wrap">
+                    <div class="seek-track" aria-hidden="true">
+                      <div id="seekFill"></div>
+                      <div id="seekTicks"></div>
+                    </div>
+                    <input
+                      type="range"
+                      id="seek"
+                      min="0"
+                      max="68"
+                      step="0.1"
+                      value="0"
+                      aria-label="Momento da batalha"
+                    />
+                  </div>
+                  <span class="dur">1:08</span>
+                </div>
+                <button
+                  id="snd"
+                  class="circle-snd"
+                  aria-pressed="true"
+                  aria-label="Som ligado"
+                >
+                  <svg aria-hidden="true"><use href="#speaker" /></svg
+                  ><span class="sr-only">Som ligado</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="pDec" class="panel" hidden>
+              <div class="group-head">
+                <div class="plaque" id="decPlaque">
+                  <span class="plaque-main">CHUICHI NAGUMO</span>
+                  <span class="plaque-sub">Ponte do Akagi</span>
+                </div>
+                <h2>Você é Nagumo. E agora?</h2>
+              </div>
+              <p>
+                Os aviões que voltam de Midway precisam pousar, e a reserva está
+                no meio da troca de armamento.
+              </p>
+              <div class="options">
+                <button id="dA" class="option">
+                  <span>Atacar já, com o que estiver pronto</span>
+                  <span class="opt-arrow" aria-hidden="true"
+                    ><svg><use href="#chevron" /></svg
+                  ></span>
+                </button>
+                <button id="dB" class="option">
+                  <span>Recolher os aviões e atacar com tudo</span>
+                  <span class="opt-arrow" aria-hidden="true"
+                    ><svg><use href="#chevron" /></svg
+                  ></span>
+                </button>
+              </div>
+            </div>
+
+            <div id="pDecR" class="panel" hidden>
+              <div class="group-head">
+                <div class="plaque" id="decRPlaque">
+                  <span class="plaque-main">CHUICHI NAGUMO</span>
+                  <span class="plaque-sub">Ponte do Akagi</span>
+                </div>
+                <h2 id="dT"></h2>
+              </div>
+              <p id="dX"></p>
+              <div class="cta-group">
+                <button id="dGo">
+                  Continuar <svg aria-hidden="true"><use href="#arrow" /></svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="pEnd" class="panel" hidden>
+              <div class="group-head">
+                <div class="plaque" id="endPlaque">
+                  <span class="plaque-main">FIM DE TARDE</span>
+                  <span class="plaque-sub">4 de junho de 1942</span>
+                </div>
+                <h2>4 a 1</h2>
+              </div>
+              <p>
+                Em porta-aviões perdidos. Morreram cerca de 3 mil japoneses e
+                307 americanos, e o Japão perdeu a iniciativa no Pacífico.
+              </p>
+              <p id="mine"></p>
+              <div class="cta-group">
+                <button id="preview">
+                  Ver prévia de Stalingrado
+                  <svg aria-hidden="true"><use href="#arrow" /></svg>
+                </button>
+              </div>
+              <div class="end-links">
+                <div class="end-primary-links">
+                  <button class="plain" id="share">
+                    <svg aria-hidden="true"><use href="#copy" /></svg
+                    ><span>Copiar resultado</span>
+                  </button>
+                  <button class="plain" id="again">Rever batalha</button>
+                </div>
+                <div class="end-quiet-links">
+                  <button class="plain quiet" id="new">Jogar de novo</button>
+                  <button class="plain quiet" id="more">Mapa e fontes</button>
+                </div>
+              </div>
+            </div>
           </div>
-          <output id="coords" aria-live="off" hidden></output>
-          <span class="credit" hidden>Recriação</span>
         </div>
-        <div id="ctl">
-          <div id="pGuess" class="panel">
-            <div id="attempt">
-              <strong id="attemptText">Tentativa 1 de 3</strong>
-              <div aria-hidden="true"><i></i><i></i><i></i></div>
-            </div>
-            <p id="msg" aria-live="polite">
-              Arraste o mapa e toque onde você acha que foi a batalha.
-            </p>
-            <div id="tries" aria-live="polite"></div>
-            <button id="ok" disabled>
-              Confirmar palpite <svg><use href="#arrow" /></svg>
-            </button>
-            <button id="skip" class="plain">Ver resposta</button>
-          </div>
-          <div id="pRes" class="panel" hidden>
-            <p class="number"><span id="pts"></span> <small>pontos</small></p>
-            <p id="resTxt"></p>
-            <button id="go">
-              <svg><use href="#start" /></svg>Ver a batalha
-            </button>
-          </div>
-          <div id="pBat" class="panel" hidden>
-            <h2 id="clk"></h2>
-            <p id="cap" aria-live="polite"></p>
-            <div id="fleet"></div>
-            <div class="timeline">
-              <span id="time">0:00</span
-              ><input
-                type="range"
-                id="seek"
-                min="0"
-                max="68"
-                step="0.1"
-                value="0"
-                aria-label="Momento da batalha"
-              /><span>1:08</span>
-            </div>
-            <div class="row">
-              <button id="play">
-                <svg><use href="#pause" /></svg><span>Pausar</span></button
-              ><button id="snd" class="alt" aria-pressed="true">
-                <svg><use href="#speaker" /></svg><span>Som ligado</span>
-              </button>
-            </div>
-          </div>
-          <div id="pDec" class="panel" hidden>
-            <h2>Você é Nagumo. E agora?</h2>
-            <p>
-              Os aviões que voltam de Midway precisam pousar, e a reserva está
-              no meio da troca de armamento.
-            </p>
-            <button id="dA" class="option">
-              Atacar já, com o que estiver pronto
-            </button>
-            <button id="dB" class="option">
-              Recolher os aviões e atacar com tudo
-            </button>
-          </div>
-          <div id="pDecR" class="panel" hidden>
-            <h2 id="dT"></h2>
-            <p id="dX"></p>
-            <button id="dGo">
-              Continuar <svg><use href="#arrow" /></svg>
-            </button>
-          </div>
-          <div id="pEnd" class="panel" hidden>
-            <h2>4 a 1</h2>
-            <p>
-              Em porta-aviões perdidos. Morreram cerca de 3 mil japoneses e 307
-              americanos, e o Japão perdeu a iniciativa no Pacífico.
-            </p>
-            <p id="mine"></p>
-            <button id="preview">
-              Ver prévia de Stalingrado <svg><use href="#arrow" /></svg>
-            </button>
-            <div class="row">
-              <button class="alt" id="share">Copiar resultado</button
-              ><button class="alt" id="again">Rever batalha</button>
-            </div>
-            <div class="row">
-              <button id="new" class="plain">Jogar de novo</button
-              ><button class="plain" id="more">Mapa e fontes</button>
-            </div>
-          </div>
-        </div>
-        <img id="naval" src="media/esquadra.svg" alt="" />
       </section>
-      <section class="spread story" hidden id="story">
+
+      <section class="story" hidden id="story" data-page="intro">
         <div class="art">
           <img
             src="media/stalingrado.webp"
             alt="Dois soldados atrás de uma mureta, diante do prédio em ruínas na praça coberta de neve."
           />
           <video
+            muted
             playsinline
             hidden
             id="clip"
+            poster="media/stalingrado.webp"
             aria-label="Recriação de Stalingrado"
           ></video>
+          <div class="art-scrim" aria-hidden="true"></div>
           <span class="credit">Recriação</span>
         </div>
+
+        <svg class="watermark-p" aria-hidden="true">
+          <use href="#p-mark" />
+        </svg>
+
         <div id="pages">
           <div class="panel" id="intro" hidden>
-            <h1>Stalingrado, 1942</h1>
-            <p>Casa de Pavlov, em frente à Praça 9 de Janeiro.</p>
-            <button id="advance">
-              Ir para a decisão <svg><use href="#arrow" /></svg>
-            </button>
+            <div class="group-head">
+              <div class="plaque" id="stalinPlaque">
+                <span class="plaque-main">CASA DE PAVLOV</span>
+                <span class="plaque-sub">Praça 9 de Janeiro</span>
+              </div>
+              <h1>Stalingrado, 1942</h1>
+            </div>
+            <div class="cta-group">
+              <button id="advance">
+                Ir para a decisão
+                <svg aria-hidden="true"><use href="#arrow" /></svg>
+              </button>
+            </div>
           </div>
+
           <div class="panel" id="dilemma" hidden>
-            <h1>Porão ou alto do prédio?</h1>
+            <div class="group-head">
+              <div class="plaque" id="dilemmaPlaque">
+                <span class="plaque-main">CASA DE PAVLOV</span>
+                <span class="plaque-sub">Praça 9 de Janeiro</span>
+              </div>
+              <h1>Porão ou alto do prédio?</h1>
+            </div>
             <p>
               Você defende a Casa de Pavlov. Onde colocaria o fuzil antitanque?
             </p>
-            <button class="option" id="low">No porão</button
-            ><button class="option" id="high">No alto do prédio</button>
+            <div class="options">
+              <button class="option" id="low">
+                <span>No porão</span>
+                <span class="opt-arrow" aria-hidden="true"
+                  ><svg><use href="#chevron" /></svg
+                ></span>
+              </button>
+              <button class="option" id="high">
+                <span>No alto do prédio</span>
+                <span class="opt-arrow" aria-hidden="true"
+                  ><svg><use href="#chevron" /></svg
+                ></span>
+              </button>
+            </div>
           </div>
+
           <div class="panel" id="offer" hidden>
             <h1 id="product">Stalingrado</h1>
-            <p id="pitch"></p>
-            <p id="included"></p>
-            <p class="number" id="price"></p>
-            <button id="buy">
-              Comprar <svg><use href="#arrow" /></svg>
-            </button>
-            <button id="access" class="plain">
-              <svg><use href="#key" /></svg>Já comprei
-            </button>
+            <div class="copy-stack">
+              <p id="pitch"></p>
+              <p id="included"></p>
+            </div>
+            <p class="number price-gold" id="price"></p>
+            <div class="actions">
+              <button id="buy">
+                Comprar <svg aria-hidden="true"><use href="#arrow" /></svg>
+              </button>
+              <button id="access" class="plain">Já comprei</button>
+            </div>
           </div>
+
           <div class="panel" hidden id="pending">
             <h1>Aguardando pagamento</h1>
             <p id="payText">
               Conclua o pagamento na outra aba e volte aqui para pegar seu
               código.
             </p>
-            <a
-              class="button"
-              id="checkout"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Abrir pagamento <svg><use href="#arrow" /></svg
-            ></a>
-            <button class="plain" id="check">Já paguei</button>
-            <button id="simulate" hidden>Aprovar pagamento simulado</button>
-            <button class="plain" id="useCode">Já tenho um código</button>
+            <div class="cta-group">
+              <a
+                class="button"
+                id="checkout"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Abrir pagamento
+                <svg aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <button id="simulate" hidden>Aprovar pagamento simulado</button>
+            </div>
+            <div class="stack-links">
+              <button class="plain" id="check">Já paguei</button>
+              <button class="plain" id="useCode">Já tenho um código</button>
+            </div>
             <p role="status" id="status"></p>
           </div>
+
           <div class="panel" id="approved" hidden>
             <h1>Pagamento aprovado</h1>
             <p>Guarde este código para entrar em outro aparelho.</p>
-            <output id="code"></output>
-            <button id="copyCode" class="alt">
-              <svg><use href="#copy" /></svg><span>Copiar código</span>
-            </button>
-            <button id="enter">
-              Abrir minha compra <svg><use href="#arrow" /></svg>
-            </button>
+            <output id="code" class="plaque-code"></output>
+            <div class="actions">
+              <button id="enter">
+                Abrir minha compra
+                <svg aria-hidden="true"><use href="#arrow" /></svg>
+              </button>
+              <button id="copyCode" class="plain">
+                <svg aria-hidden="true"><use href="#copy" /></svg
+                ><span>Copiar código</span>
+              </button>
+            </div>
           </div>
+
           <form class="panel" id="signIn" hidden>
             <h1>Já comprei</h1>
             <label for="input">Digite ou cole seu código de acesso.</label>
@@ -270,40 +483,51 @@
               spellcheck="false"
               required
             />
-            <button>
-              Entrar <svg><use href="#arrow" /></svg>
-            </button>
+            <div class="cta-group">
+              <button>
+                Entrar <svg aria-hidden="true"><use href="#arrow" /></svg>
+              </button>
+            </div>
           </form>
+
           <div class="panel" id="library" hidden>
             <h1>Minhas batalhas</h1>
             <div id="titles"></div>
             <button class="plain" id="exit">Sair deste aparelho</button>
           </div>
+
           <div class="panel" id="content" hidden>
             <h1 id="chapter"></h1>
             <div id="paid"></div>
-            <button class="alt" id="shelf">Minhas batalhas</button>
+            <button class="plain" id="shelf">Minhas batalhas</button>
           </div>
+
           <div class="panel" id="notice" hidden>
             <h1 id="noticeTitle"></h1>
             <p id="info"></p>
-            <button id="retry">Tentar de novo</button>
+            <div class="cta-group">
+              <button id="retry">Tentar de novo</button>
+            </div>
           </div>
+
           <p role="alert" id="error"></p>
         </div>
       </section>
     </main>
+
     <dialog id="sources" aria-labelledby="sourcesTitle">
-      <div class="row">
+      <div class="sources-head">
         <h2 id="sourcesTitle">Guerra no Pacífico</h2>
-        <button id="close" class="alt" aria-label="Fechar">×</button>
+        <button id="close" class="circle-close" aria-label="Fechar">
+          <svg aria-hidden="true"><use href="#close-x" /></svg>
+        </button>
       </div>
       <canvas
         id="pac"
         role="img"
         aria-label="Mapa da campanha de Pearl Harbor a Okinawa"
       ></canvas>
-      <h2>Fontes de Midway</h2>
+      <h3>Fontes de Midway</h3>
       <p>
         As fontes divergem em alguns minutos. Os horários de 6h30 e 9h20 são
         aproximados.
@@ -313,7 +537,7 @@
           target="_blank"
           rel="noopener noreferrer"
           href="https://www.history.navy.mil/content/dam/nhhc/browse-by-topic/War%20and%20Conflict/WWII/midway-170519.pdf"
-          >cronologia da Marinha dos EUA</a
+          >Cronologia da Marinha dos EUA</a
         >
         <a
           target="_blank"
@@ -325,16 +549,16 @@
           target="_blank"
           rel="noopener noreferrer"
           href="https://www.pacificwar.org/Midway/Nagumo_under_pressure.html"
-          >as decisões de Nagumo</a
+          >As decisões de Nagumo</a
         >
         <a
           target="_blank"
           rel="noopener noreferrer"
           href="https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/midway/mid-4n.htm"
-          >o contra-ataque do Hiryu</a
+          >O contra-ataque do Hiryu</a
         >
       </nav>
-      <p>
+      <p class="sources-note">
         Rotas e posições são aproximadas. Navios, aviões e o atol estão fora de
         escala, e cada avião desenhado representa vários. Mapa de Natural Earth,
         domínio público.

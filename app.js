@@ -1,5 +1,5 @@
 import { api, copy, event, remember, session, uuid, isDemo } from "./api.js";
-import { pauseBattle } from "./midway.js";
+import { pauseBattle, syncLoginVisibility, typePlaque } from "./midway.js";
 import { videoURL } from "./media/previa.js";
 
 const $ = (id) => document.getElementById(id);
@@ -15,6 +15,28 @@ let order = remember("pedido"),
   draft = remember("tentativa");
 event("abriu", "midway");
 
+function typeCode(el, text) {
+  if (el._t) clearInterval(el._t);
+  el.dataset.value = text || "";
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches || !text) {
+    el.classList.remove("is-typing");
+    el.textContent = text;
+    return;
+  }
+  el.textContent = "";
+  el.classList.add("is-typing");
+  let i = 0;
+  el._t = setInterval(() => {
+    i++;
+    el.textContent = text.slice(0, i);
+    if (i >= text.length) {
+      clearInterval(el._t);
+      el._t = 0;
+      setTimeout(() => el.classList.remove("is-typing"), 700);
+    }
+  }, 26);
+}
+
 function show(id) {
   clearTimeout(timer);
   clip.pause();
@@ -24,14 +46,21 @@ function show(id) {
   $("error").textContent = "";
   $("stage").hidden = id !== "stage";
   $("story").hidden = id === "stage";
-  $("mast").hidden = id === "intro";
-  $("story").classList.toggle("full", id === "intro");
+  if (id !== "stage") $("story").dataset.page = id;
   $("login").hidden = id !== "stage";
+  if (id === "stage") syncLoginVisibility();
   $("back").hidden = id === "stage";
   $("paid").replaceChildren();
+  if ($("code")._t) clearInterval($("code")._t);
+  $("code").classList.remove("is-typing");
   $("code").textContent = "";
+  delete $("code").dataset.value;
   for (const panel of document.querySelectorAll("#pages .panel"))
     panel.hidden = panel.id !== id;
+  if (id === "intro")
+    typePlaque($("stalinPlaque"), "CASA DE PAVLOV", "Praça 9 de Janeiro");
+  if (id === "dilemma")
+    typePlaque($("dilemmaPlaque"), "CASA DE PAVLOV", "Praça 9 de Janeiro");
   const el =
     id === "stage"
       ? document.querySelector("#ctl .panel:not([hidden])")
@@ -78,15 +107,9 @@ $("preview").onclick = () => {
   if (videoURL && !still) {
     clip.src = videoURL;
     clip.hidden = false;
-    clip.muted = false;
-    clip.play().catch(async () => {
-      if (page !== "intro") return;
-      clip.muted = true;
-      try {
-        await clip.play();
-      } catch {
-        clip.hidden = true;
-      }
+    clip.muted = true;
+    clip.play().catch(() => {
+      if (page === "intro") clip.hidden = true;
     });
   } else if (!still) timer = setTimeout(decision, 4500);
 };
@@ -205,7 +228,7 @@ async function poll(manual = false) {
         remember("pedido", order);
       }
       show("approved");
-      $("code").textContent = data.codigo_acesso;
+      typeCode($("code"), data.codigo_acesso);
       $("copyCode").querySelector("span").textContent = "Copiar código";
     } else if (["recusado", "expirado", "estornado"].includes(data.status)) {
       clearOrder();
@@ -243,7 +266,8 @@ function clearOrder() {
 $("check").onclick = () => poll(true);
 window.addEventListener("focus", () => poll());
 $("copyCode").onclick = async () => {
-  const done = await copy($("code").textContent);
+  const codeText = $("code").dataset.value || $("code").textContent;
+  const done = await copy(codeText);
   if (page !== "approved") return;
   if (!done) window.getSelection().selectAllChildren($("code"));
   $("copyCode").querySelector("span").textContent = done
@@ -273,7 +297,8 @@ $("signIn").onsubmit = (e) => {
     $("input").value,
   );
 };
-$("enter").onclick = () => authenticate($("enter"), $("code").textContent);
+$("enter").onclick = () =>
+  authenticate($("enter"), $("code").dataset.value || $("code").textContent);
 function authenticate(button, code) {
   run(button, async (current) => {
     const codigo = code.toUpperCase().replace(/[-\s]/g, "");
@@ -295,21 +320,41 @@ async function library() {
     const { produtos } = await api("catalogo");
     if (current !== revision) return;
     const ids = authorized.map((p) => (typeof p === "string" ? p : p.id));
-    const names = {
-      stalingrado: "Stalingrado",
-      termopilas: "Termópilas",
-      "constantinopla-1453": "Constantinopla",
-      waterloo: "Waterloo",
-      "monte-castelo": "Monte Castelo",
+    const meta = {
+      stalingrado: {
+        name: "Stalingrado",
+        sub: "Casa de Pavlov · 1942",
+        img: "media/stalingrado.webp",
+      },
+      termopilas: { name: "Termópilas", sub: "480 a.C." },
+      "constantinopla-1453": { name: "Constantinopla", sub: "1453" },
+      waterloo: { name: "Waterloo", sub: "1815" },
+      "monte-castelo": { name: "Monte Castelo", sub: "1945" },
     };
     const battles = new Set(
       produtos.filter((p) => ids.includes(p.id)).flatMap((p) => p.batalhas),
     );
     $("titles").replaceChildren();
     for (const id of battles) {
+      const item = meta[id] || { name: id, sub: "" };
       const button = document.createElement("button");
-      button.textContent = names[id] || id;
-      button.className = "option";
+      button.className = "battle-cover";
+      if (item.img) {
+        const img = document.createElement("img");
+        img.src = item.img;
+        img.alt = "";
+        button.append(img);
+      }
+      if (item.sub) {
+        const sub = document.createElement("span");
+        sub.className = "battle-cover-meta";
+        sub.textContent = item.sub;
+        button.append(sub);
+      }
+      const title = document.createElement("span");
+      title.className = "battle-cover-title";
+      title.textContent = item.name;
+      button.append(title);
       button.onclick = () =>
         run(button, async (current) => {
           const scene = await api(
@@ -317,7 +362,7 @@ async function library() {
           );
           if (current !== revision) return;
           show("content");
-          $("chapter").textContent = scene.titulo || button.textContent;
+          $("chapter").textContent = scene.titulo || item.name;
           $("paid").textContent = [scene.periodo, scene.texto, scene.aviso]
             .filter(Boolean)
             .join("\n\n");
