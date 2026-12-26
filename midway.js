@@ -91,7 +91,7 @@ export function typePlaque(el, main, sub = "") {
 const CAP = [
   [
     0,
-    "Antes do amanhecer",
+    "Semanas antes",
     "O Japão quer tomar o atol de Midway. Não sabe que os americanos decifraram parte do seu código naval e esperam a nordeste.",
   ],
   [6, "4h30", "Quatro porta-aviões japoneses lançam 108 aviões contra o atol."],
@@ -228,24 +228,26 @@ const shot = (t) => {
 
 /* ---------- montagem de cinema: clipes (todos começam em 0) e mapa ---------- */
 const CLIP_META = {
-  abertura: { posMob: "48% 58%", posDesk: "26% 52%", loop: true },
-  "01-antes-do-amanhecer": { posMob: "50% 48%", posDesk: "50% 48%" },
+  abertura: { posMob: "50% 50%", posDesk: "50% 50%", loop: true },
+  "01-plano-japones": { posMob: "50% 50%", posDesk: "50% 60%" },
+  "01b-decifradores": { posMob: "42% 50%", posDesk: "50% 50%" },
   "02-decolagem": { posMob: "55% 48%", posDesk: "50% 48%" },
   "03-bombas-em-midway": { posMob: "48% 52%", posDesk: "50% 50%" },
   "04-lancamento": { posMob: "34% 52%", posDesk: "48% 50%" },
   "05-troca-de-armas": { posMob: "50% 52%", posDesk: "50% 50%" },
   "06-reconhecimento": { posMob: "52% 48%", posDesk: "50% 50%" },
-  "07-nagumo": { posMob: "4% 58%", posDesk: "34% 50%", loop: true },
+  "07-nagumo": { posMob: "50% 82%", posDesk: "34% 50%", loop: true },
   "08-rente-a-agua": { posMob: "36% 52%", posDesk: "50% 50%" },
-  "09-mergulho": { posMob: "38% 48%", posDesk: "48% 50%" },
+  "09-mergulho": { posMob: "45% 48%", posDesk: "48% 50%" },
   "10-impacto": { posMob: "36% 50%", posDesk: "50% 50%" },
   "11-hiryu-revida": { posMob: "34% 62%", posDesk: "46% 58%" },
-  "12-fim-de-tarde": { posMob: "76% 45%", posDesk: "66% 45%", loop: true },
+  "12-fim-de-tarde": { posMob: "50% 62%", posDesk: "66% 45%", loop: true },
 };
 
 // [tStart, tEnd, clipName, clipOffset] — fora destes intervalos, entra o mapa.
 const SEGMENTS = [
-  [0, 6, "01-antes-do-amanhecer", 0],
+  [0, 2.75, "01-plano-japones", 0],
+  [2.75, 6, "01b-decifradores", 0],
   [6, 10.3, "02-decolagem", 0],
   // 10.3 .. 12.6 => mapa
   [12.6, 18, "03-bombas-em-midway", 0],
@@ -282,6 +284,11 @@ for (const v of vids) {
       }
     }
   });
+}
+
+// No celular entra um corte em pé, com o assunto no centro e metade do peso.
+function clipFile(name, ext) {
+  return "media/midway/" + (innerWidth >= 900 ? "" : "cel/") + name + ext;
 }
 
 function clipPosition(name) {
@@ -325,8 +332,8 @@ function loadInto(v, name) {
   v.dataset.failed = "";
   v.loop = Boolean(meta.loop);
   v.muted = true;
-  v.poster = "media/midway/" + name + ".webp";
-  v.src = "media/midway/" + name + ".mp4";
+  v.poster = clipFile(name, ".webp");
+  v.src = clipFile(name, ".mp4");
   v.load();
 }
 
@@ -352,7 +359,8 @@ function setClip(name, nextName, targetTime, shouldPlay, userScrub = false) {
     currentClip = name;
     lastPausedTarget = -1;
     lastSeekAt = performance.now();
-    posterEl.src = "media/midway/" + name + ".webp";
+    posterEl.parentElement.querySelector("source")?.remove();
+    posterEl.src = clipFile(name, ".webp");
 
     if (!still) {
       const other = 1 - activeSlot;
@@ -1330,20 +1338,44 @@ function confirm_() {
   }
 }
 
+function countUp(el, end) {
+  clearInterval(el._t);
+  if (still || !end) {
+    el.textContent = nf(end);
+    return;
+  }
+  const t0 = performance.now();
+  el.textContent = "0";
+  el._t = setInterval(() => {
+    const k = cl((performance.now() - t0) / 1100, 0, 1);
+    el.textContent = nf(end * (1 - (1 - k) ** 3));
+    if (k >= 1) clearInterval(el._t);
+  }, 32);
+}
+
 function reveal(quick) {
   $("ttl").textContent = "Batalha de Midway";
   phase = "res";
   pin = null;
   show("pRes");
   $("zoom").hidden = true;
-  $("pts").textContent = nf(score());
   const b = best();
+  countUp($("pts"), score());
+  $("verdict").textContent = !b
+    ? "Era aqui"
+    : b.d < 50
+      ? "Em cheio!"
+      : b.d < NEAR
+        ? "Você acertou"
+        : b.d < 2500
+          ? "Passou perto"
+          : "Passou longe";
   $("resTxt").textContent = !b
     ? "Midway é um atol no meio do Pacífico Norte, a noroeste do Havaí."
     : b.d < 50
-      ? "Em cheio! Você marcou bem em cima do atol."
+      ? "Você marcou bem em cima do atol."
       : b.d < NEAR
-        ? `Acertou! Seu palpite ficou a ${nf(b.d)} km do atol.`
+        ? `Seu palpite ficou a ${nf(b.d)} km do atol.`
         : `Seu melhor palpite ficou a ${nf(b.d)} km. Midway fica no meio do Pacífico Norte, a noroeste do Havaí.`;
 
   // Calcula o enquadramento dentro da área livre do mapa (no celular: janela superior; no computador: à direita da coluna de texto).
@@ -1430,6 +1462,24 @@ function btn() {
     .setAttribute("href", playing ? "#pause" : "#start");
 }
 
+function replay(el, cls) {
+  if (still) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+function fleetSide(isJp, label, cls, state) {
+  return (
+    `<div class="fleet-side ${cls}"><span class="fleet-tag">${label}</span>` +
+    SHIPS.map((s, j) =>
+      Boolean(s.j) === isJp
+        ? `<span class="carrier ${state[j]}" title="${s.n}">${shipSVG(isJp)}<span class="ship-name">${s.n}</span></span>`
+        : "",
+    ).join("") +
+    "</div>"
+  );
+}
+
 let ci = -1;
 function cap() {
   let i = 0;
@@ -1438,6 +1488,7 @@ function cap() {
     ci = i;
     typePlaque($("clk"), CAP[i][1]);
     $("cap").textContent = CAP[i][2];
+    replay($("cap"), "entra");
   }
   $("seek").value = T;
   $("seekFill").style.width = cl((T / END) * 100, 0, 100) + "%";
@@ -1452,18 +1503,10 @@ function cap() {
   );
   if (state.join() !== cap.k) {
     cap.k = state.join();
-    const renderSide = (isJp, label, cls) =>
-      `<div class="fleet-side ${cls}"><span class="fleet-tag">${label}</span>` +
-      SHIPS.map((s, j) =>
-        Boolean(s.j) === isJp
-          ? `<span class="carrier ${state[j]}" title="${s.n}">${shipSVG(isJp)}<span class="ship-name">${s.n}</span></span>`
-          : "",
-      ).join("") +
-      "</div>";
     $("fleet").innerHTML =
-      renderSide(true, "Japão", "jp") +
+      fleetSide(true, "Japão", "jp", state) +
       '<span class="fleet-sep" aria-hidden="true"></span>' +
-      renderSide(false, "EUA", "us");
+      fleetSide(false, "EUA", "us", state);
   }
 }
 
@@ -1488,11 +1531,14 @@ function answer(a) {
 function finish() {
   playing = false;
   phase = "end";
+  const state = SHIPS.map((s) => (s.sink ? "gone" : ""));
+  $("placar").innerHTML =
+    fleetSide(true, "Japão", "jp", state) + fleetSide(false, "EUA", "us", state);
   show("pEnd");
   hush();
   event("terminou_batalha", "midway");
   $("mine").textContent = best()
-    ? "Seu resultado foi de " + nf(score()) + " pontos."
+    ? "Seu resultado foi de " + nf(score()) + (score() === 1 ? " ponto." : " pontos.")
     : "";
 }
 
@@ -1600,7 +1646,11 @@ function frame(now) {
       const o = T,
         oldCaption = ci;
       T = Math.min(END, T + dt);
-      for (const b of BOOMS) if (o < b && T >= b) boom();
+      for (const b of BOOMS)
+        if (o < b && T >= b) {
+          boom();
+          replay($("scene"), "abalo");
+        }
       if (ac && sound)
         eng.gain.setTargetAtTime(
           FLY.some((f) => T > f[2] && T < f[3]) ? 0.05 : 0.012,

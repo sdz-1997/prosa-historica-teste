@@ -47,6 +47,7 @@ function show(id) {
   $("stage").hidden = id !== "stage";
   $("story").hidden = id === "stage";
   if (id !== "stage") $("story").dataset.page = id;
+  neve(["intro", "dilemma", "offer", "content"].includes(id));
   $("login").hidden = id !== "stage";
   if (id === "stage") syncLoginVisibility();
   $("back").hidden = id === "stage";
@@ -68,6 +69,48 @@ function show(id) {
   el.tabIndex = -1;
   el.focus({ preventScroll: true });
   window.scrollTo(0, 0);
+}
+// Neve caindo sobre a pintura. Só roda com a pintura na tela.
+let nevando = 0;
+const flocos = Array.from({ length: 110 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  p: 0.35 + Math.random() ** 2 * 0.95,
+  f: Math.random() * 6.28,
+}));
+function neve(on) {
+  cancelAnimationFrame(nevando);
+  nevando = 0;
+  if (!on || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const c = $("neve"),
+    g = c.getContext("2d");
+  let before = 0;
+  const step = (now) => {
+    nevando = requestAnimationFrame(step);
+    const dt = Math.min(0.05, (now - (before || now)) / 1000);
+    before = now;
+    const d = Math.min(2, devicePixelRatio || 1),
+      w = Math.round(c.clientWidth * d),
+      h = Math.round(c.clientHeight * d);
+    if (!w || !h) return;
+    if (c.width !== w || c.height !== h) {
+      c.width = w;
+      c.height = h;
+    }
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = "#f3e9d7";
+    for (const n of flocos) {
+      n.y += (dt * 62 * n.p * d) / h;
+      n.x -= (dt * (26 + 14 * Math.sin(now / 1400 + n.f)) * n.p * d) / w;
+      if (n.y > 1.02) n.y = -0.02;
+      if (n.x < -0.02) n.x = 1.02;
+      g.globalAlpha = 0.28 + 0.5 * Math.min(1, n.p);
+      g.beginPath();
+      g.arc(n.x * w, n.y * h, 2.1 * n.p * d, 0, 6.283);
+      g.fill();
+    }
+  };
+  nevando = requestAnimationFrame(step);
 }
 function notice(title, info, action, label = "Tentar de novo") {
   $("noticeTitle").textContent = title;
@@ -111,7 +154,7 @@ $("preview").onclick = () => {
     clip.play().catch(() => {
       if (page === "intro") clip.hidden = true;
     });
-  } else if (!still) timer = setTimeout(decision, 4500);
+  }
 };
 function decision() {
   if (page !== "intro") return;
@@ -147,11 +190,12 @@ async function loadOffer() {
       product.id === "stalingrado" ? "Stalingrado" : product.nome;
     $("pitch").textContent =
       choice === "porao"
-        ? "Você escolheu o porão."
-        : "Você escolheu o alto do prédio.";
+        ? "Fuzil no porão. A defesa começa agora."
+        : "Fuzil no alto do prédio. A defesa começa agora.";
+    $("vantagens").hidden = product.id !== "stalingrado";
     $("included").textContent =
       product.id === "stalingrado"
-        ? "A defesa da Casa de Pavlov. O pagamento é simulado e libera uma cena de teste."
+        ? "Nesta versão de teste, o pagamento é simulado e libera uma cena curta."
         : "O pagamento é simulado e libera conteúdo de teste.";
     $("price").textContent = new Intl.NumberFormat("pt-BR", {
       style: "currency",

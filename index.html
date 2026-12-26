@@ -39,7 +39,18 @@
       type="font/ttf"
       crossorigin
     />
-    <link rel="preload" href="media/midway/abertura.webp" as="image" />
+    <link
+      rel="preload"
+      href="media/midway/cel/abertura.webp"
+      as="image"
+      media="(max-width: 899px)"
+    />
+    <link
+      rel="preload"
+      href="media/midway/abertura.webp"
+      as="image"
+      media="(min-width: 900px)"
+    />
     <link rel="stylesheet" href="estilo.css" />
     <script type="module" src="app.js"></script>
   </head>
@@ -79,6 +90,9 @@
       <symbol id="copy" viewBox="0 0 24 24">
         <rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5" />
         <path d="M5.5 15.5h-1a1.5 1.5 0 0 1-1.5-1.5V5.5A1.5 1.5 0 0 1 4.5 4H13a1.5 1.5 0 0 1 1.5 1.5v1" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <path stroke-width="3" d="m5 12.5 4.5 4.5L19 7.5" />
       </symbol>
       <symbol id="close-x" viewBox="0 0 24 24">
         <path d="M6 6l12 12M18 6 6 18" />
@@ -137,18 +151,23 @@
           </div>
 
           <div id="film">
-            <img
-              id="poster"
-              src="media/midway/abertura.webp"
-              alt=""
-              decoding="async"
-            />
+            <picture>
+              <source
+                media="(max-width: 899px)"
+                srcset="media/midway/cel/abertura.webp"
+              />
+              <img
+                id="poster"
+                src="media/midway/abertura.webp"
+                alt=""
+                decoding="async"
+              />
+            </picture>
             <video
               id="vidA"
               muted
               playsinline
               preload="auto"
-              poster="media/midway/abertura.webp"
               aria-hidden="true"
             ></video>
             <video
@@ -175,12 +194,15 @@
           <div id="ctl">
             <div id="pIntro" class="panel">
               <p class="lead">
-                Ache no mapa. Depois, decida no lugar do almirante.
+                Três porta-aviões em chamas em poucos minutos. No lugar do
+                almirante, o que você faria?
               </p>
               <div class="cta-group">
                 <button id="startGame">
-                  Jogar <svg aria-hidden="true"><use href="#arrow" /></svg>
+                  Jogar grátis
+                  <svg aria-hidden="true"><use href="#arrow" /></svg>
                 </button>
+                <span class="nota">Leva uns 3 minutos</span>
               </div>
             </div>
 
@@ -208,8 +230,9 @@
                   <span class="plaque-main">ATOL DE MIDWAY</span>
                   <span class="plaque-sub">Pacífico Norte</span>
                 </div>
+                <h2 id="verdict"></h2>
                 <p class="number">
-                  <span id="pts"></span> <small>pontos</small>
+                  <span id="pts"></span> <small>de 1.000 pontos</small>
                 </p>
               </div>
               <p id="resTxt"></p>
@@ -321,14 +344,19 @@
                 </div>
                 <h2>4 a 1</h2>
               </div>
+              <div id="placar" aria-hidden="true"></div>
               <p>
                 Em porta-aviões perdidos. Morreram cerca de 3 mil japoneses e
                 307 americanos, e o Japão perdeu a iniciativa no Pacífico.
               </p>
               <p id="mine"></p>
               <div class="cta-group">
-                <button id="preview">
-                  Ver prévia de Stalingrado
+                <button id="preview" class="proxima">
+                  <img src="media/stalingrado.webp" alt="" />
+                  <span class="proxima-txt">
+                    <span class="proxima-rotulo">Próxima batalha</span>
+                    <span class="proxima-nome">Stalingrado</span>
+                  </span>
                   <svg aria-hidden="true"><use href="#arrow" /></svg>
                 </button>
               </div>
@@ -364,6 +392,7 @@
             poster="media/stalingrado.webp"
             aria-label="Recriação de Stalingrado"
           ></video>
+          <canvas id="neve" aria-hidden="true"></canvas>
           <div class="art-scrim" aria-hidden="true"></div>
           <span class="credit">Recriação</span>
         </div>
@@ -381,9 +410,13 @@
               </div>
               <h1>Stalingrado, 1942</h1>
             </div>
+            <p>
+              Um prédio de quatro andares, cerca de 58 dias de defesa. Agora
+              quem decide é você.
+            </p>
             <div class="cta-group">
               <button id="advance">
-                Ir para a decisão
+                Assumir a defesa
                 <svg aria-hidden="true"><use href="#arrow" /></svg>
               </button>
             </div>
@@ -420,15 +453,31 @@
             <h1 id="product">Stalingrado</h1>
             <div class="copy-stack">
               <p id="pitch"></p>
-              <p id="included"></p>
             </div>
-            <p class="number price-gold" id="price"></p>
+            <ul id="vantagens">
+              <li>
+                <svg aria-hidden="true"><use href="#check" /></svg>
+                <span>Exclusiva: não está no canal</span>
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#check" /></svg>
+                <span>Você toma 3 ou 4 decisões</span>
+              </li>
+              <li>
+                <svg aria-hidden="true"><use href="#check" /></svg>
+                <span>6 a 8 min com a voz do canal</span>
+              </li>
+            </ul>
+            <p class="number price-gold">
+              <span id="price"></span> <small>uma vez só</small>
+            </p>
             <div class="actions">
               <button id="buy">
                 Comprar <svg aria-hidden="true"><use href="#arrow" /></svg>
               </button>
               <button id="access" class="plain">Já comprei</button>
             </div>
+            <p id="included"></p>
           </div>
 
           <div class="panel" hidden id="pending">
