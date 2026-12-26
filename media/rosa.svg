@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-52 -52 104 104" fill="none" stroke="#f4e7c9" stroke-width="2.5">
+<circle r="36"/><circle r="30" stroke-width="1.5"/>
+<g id="n"><path d="M-9 0 0-50 9 0" fill="#20343a"/><path d="M0 0V-50L-9 0" fill="#f4e7c9" stroke="none"/></g>
+<use xlink:href="#n" transform="rotate(90)"/><use xlink:href="#n" transform="rotate(180)"/><use xlink:href="#n" transform="rotate(270)"/>
+<path d="m-26-26 26 17 26-17L9 0l17 26L0 9l-26 17L-9 0Z" fill="#f4e7c9" stroke="none"/>
+<circle r="6" fill="#20343a"/></svg>

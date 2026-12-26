@@ -1,220 +1,344 @@
-<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Batalha do Dia</title>
-<meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=League+Gothic&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#08262e);--ink:light-dark(#0d2b33,#eaf4f3);--soft:light-dark(#48636a,#a9c4c6);--line:light-dark(#c9dadb,#23505a);
---sea:light-dark(#3b98a6,#12525f);--shoal:light-dark(#74bcc2,#1f6b77);--land:light-dark(#f0d9a4,#b79f6b);--red:light-dark(#cf2318,#ff6a57);--onred:light-dark(#fff,#2a0502);--halo:light-dark(#ffffff,#08262e);--usa:light-dark(#17324a,#8cc4ea)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,.clock,.big{font-family:"League Gothic","Oswald",Impact,sans-serif;font-weight:400;line-height:1;margin:0}
-h1{font-size:clamp(36px,9vw,52px)}h2{font-size:clamp(34px,5vw,48px)}p{margin:0}
-#stage{display:grid;height:100svh;min-height:600px;grid-template:"head" auto "map" minmax(0,1fr) "ctl" auto/minmax(0,1fr)}
-#head{grid-area:head;padding:14px 16px 12px}#head p{color:var(--soft)}#head .brand{font-weight:600;color:var(--red);font-size:16px}
-#map{grid-area:map;position:relative;background:var(--sea);overflow:hidden}
-#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
-#cv:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
-#zoom{position:absolute;right:12px;top:12px;display:grid;gap:8px}#zoom button{width:44px;padding:0;font-size:24px;background:var(--bg);color:var(--ink)}
-#ctl{grid-area:ctl;padding:14px 16px 16px;display:grid;gap:12px;align-content:start;min-height:212px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button,.btn{font:600 17px/1.2 Barlow,"Segoe UI",sans-serif;min-height:44px;padding:10px 18px;border:0;border-radius:4px;background:var(--red);color:var(--onred);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-button.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}button:disabled{opacity:.45;cursor:default}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.tries{display:grid;gap:4px;font-weight:600}.hint{color:var(--soft)}
-.clock{font-size:38px;color:var(--red)}#cap{min-height:6em}
-#fleet{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;font-weight:600}
-#fleet span{display:inline-flex;align-items:center;gap:5px}#fleet i{width:20px;height:7px;border-radius:2px 5px 5px 2px;background:var(--red)}#fleet .us i{background:var(--ink)}
-#fleet .fire{text-decoration:underline wavy var(--red)}#fleet .gone{opacity:.5;text-decoration:line-through}
-input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--red)}
-.big{font-size:64px}.big small{font:600 17px Barlow,sans-serif}
-.choice{display:grid;gap:12px}.choice button{justify-content:start;text-align:start}
-#campanha{background:var(--sea);color:light-dark(#062129,#eaf4f3)}
-.in{max-width:1240px;margin:auto;padding:clamp(28px,5vw,60px) max(5vw,16px)}
-#campanha .in{display:grid;gap:28px}#pac{width:100%;height:clamp(300px,46vw,460px);display:block}
-.offer{display:grid;gap:14px;align-content:center;justify-items:start}.offer p{max-width:46ch}
-.price{font-weight:700;font-size:20px}#buymsg{background:var(--bg);color:var(--ink);padding:12px 14px;border-radius:4px}
-#fontes{font-size:16px}#fontes .in{display:grid;gap:12px}#fontes p{max-width:78ch;color:var(--soft)}#fontes a{color:var(--ink)}
-@media(min-width:820px){#stage{grid-template:"head map" auto "ctl map" minmax(0,1fr)/minmax(320px,380px) minmax(0,1fr)}#head{padding:28px 26px 10px}#ctl{padding:10px 26px 26px;overflow:auto}h1{font-size:52px}#cap{font-size:20px;min-height:7.5em}.clock{font-size:46px}#campanha .in{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}}
-@media(max-width:819px) and (max-height:720px){#head{padding:8px 16px}#sub{display:none}h1{font-size:32px}#ctl{padding:8px 16px 10px;gap:6px;min-height:180px}.choice{gap:7px}.clock{font-size:30px}#cap{font-size:16px;line-height:1.35;min-height:5.4em}}
-</style></head><body>
-<main id="stage">
-  <header id="head"><p class="brand">Batalha do Dia</p><h1 id="ttl">Onde foi a Batalha de Midway?</h1><p id="sub">4 de junho de 1942</p></header>
-  <div id="map"><canvas id="cv" tabindex="0" role="application" aria-label="Mapa-múndi. Arraste para mover e toque para marcar. No teclado: setas movem, mais e menos aproximam, Enter marca o centro."></canvas>
-    <div id="zoom"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button></div></div>
-  <section id="ctl">
-    <div id="pGuess" class="choice"><p id="msg" aria-live="polite">Arraste o mapa e toque onde você acha que foi. Você tem 3 tentativas.</p><div class="tries" id="tries"></div>
-      <div class="row"><button id="ok" disabled>Confirmar palpite</button><button id="skip" class="alt">Ver resposta</button></div></div>
-    <div id="pRes" class="choice" hidden><p class="big"><span id="pts"></span> <small>pontos</small></p><p id="resTxt"></p><div class="row"><button id="go">Ver a batalha</button></div></div>
-    <div id="pBat" class="choice" hidden><div class="clock" id="clk"></div><p id="cap" aria-live="polite"></p><div id="fleet"></div>
-      <input type="range" id="seek" min="0" max="68" step="0.1" value="0" aria-label="Momento da batalha">
-      <div class="row"><button id="play">Pausar</button><button id="snd" class="alt" aria-pressed="true">Som ligado</button></div></div>
-    <div id="pDec" class="choice" hidden><h2>Você é Nagumo. E agora?</h2><p>Os aviões que voltam de Midway precisam pousar, e a reserva está no meio da troca de armamento.</p>
-      <button id="dA" class="alt">Atacar já, com o que estiver pronto</button><button id="dB" class="alt">Recolher os aviões e atacar com tudo</button></div>
-    <div id="pDecR" class="choice" hidden><h2 id="dT"></h2><p id="dX"></p><div class="row"><button id="dGo">Continuar</button></div></div>
-    <div id="pEnd" class="choice" hidden><p class="big">4 a 1</p><p>Em porta-aviões perdidos. Morreram cerca de 3 mil japoneses e 307 americanos, e o Japão perdeu a iniciativa no Pacífico.</p><p id="mine" style="font-weight:600"></p>
-      <div class="row"><a class="btn" href="#campanha">Ver a campanha</a><button id="share" class="alt">Copiar resultado</button><button id="again" class="alt">Rever batalha</button><button id="new" class="alt">Jogar de novo</button></div></div>
-  </section>
-</main>
-<section id="campanha" hidden><div class="in"><div class="offer"><h2>Guerra no Pacífico, batalha por batalha</h2>
-  <p>Sete batalhas em mapa animado, de Pearl Harbor a Okinawa. Em cada uma, você para no momento decisivo e escolhe no lugar do comandante.</p>
-  <p class="price">R$ 19,90, pagamento único <span style="font-weight:400;font-size:15px">(preço de exemplo)</span></p><button id="buy">Quero a campanha</button>
-  <p id="buymsg" role="status" hidden>Esta é uma demonstração e nada foi cobrado. Na versão final, este botão abre o pagamento.</p></div>
-  <canvas id="pac" role="img" aria-label="Mapa do Pacífico com as sete batalhas da campanha: Pearl Harbor, Mar de Coral, Midway, Guadalcanal, Golfo de Leyte, Iwo Jima e Okinawa"></canvas></div></section>
-<footer id="fontes" hidden><div class="in"><h2>Fontes</h2>
-  <p>Horários e perdas: <a href="https://www.history.navy.mil/content/dam/nhhc/browse-by-topic/War%20and%20Conflict/WWII/midway-170519.pdf">cronologia da Marinha dos EUA</a>, <a href="https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-006.html">H-Gram 006</a>, <a href="https://www.pacificwar.org/Midway/Nagumo_under_pressure.html">as decisões de Nagumo</a> e <a href="https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/midway/mid-4n.htm">o contra-ataque do Hiryu</a>. As fontes divergem em alguns minutos.</p>
-  <p>Rotas e posições são aproximadas. Navios, aviões e o atol estão fora de escala, e cada avião desenhado representa vários. Mapa: Natural Earth, domínio público.</p></div></footer>
-<script>{
-const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d'),R=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const MID=[182.63,28.21],END=68,DEC=30.5,NEAR=400;
-const my=a=>Math.log(Math.tan(Math.PI/4+a*R/2))/R,iy=y=>(2*Math.atan(Math.exp(y*R))-Math.PI/2)/R;
-const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k),nf=n=>Math.round(n).toLocaleString('pt-BR');
-let land=null,W=0,H=0,col={},cam={x:-60,y:20,z:0},fly=null,phase='guess',pin=null,tries=[],T=0,playing=false,decided=false,sound=true,last=0,dirty=true;
-
-/* ---------- dados da batalha: s = segundo da animação ---------- */
-const CAP=[
- [0,'Antes do amanhecer','O Japão quer tomar o atol de Midway. Não sabe que os americanos decifraram parte do seu código naval e esperam a nordeste.'],
- [6,'4h30','Quatro porta-aviões japoneses lançam 108 aviões contra o atol.'],
- [12.6,'Por volta de 6h30','As bombas caem sobre Midway, mas a base resiste. O líder do ataque avisa que será preciso atacar de novo.'],
- [18,'7h','Enterprise e Hornet lançam seus aviões. O Yorktown começa às 8h38.'],
- [23.4,'7h15','Do lado japonês, o almirante Nagumo manda trocar o armamento da reserva: saem os torpedos contra navios, entram bombas contra terra.'],
- [28.4,'8h20','Um avião de reconhecimento avisa: há um porta-aviões americano na área.'],
- [31,'Por volta de 9h20','Os torpedeiros do Hornet atacam voando baixo e sem escolta. Os 15 são derrubados, e só um tripulante sobrevive.'],
- [38.6,'10h22','Os bombardeiros de mergulho chegam pelo alto. Em poucos minutos, Kaga, Akagi e Soryu estão em chamas.'],
- [46,'Do meio-dia em diante','O Hiryu, o único que restou, revida. Acerta o Yorktown com bombas e, no começo da tarde, com torpedos.'],
- [54.4,'17h03','Os americanos encontram o Hiryu. Quatro bombas o deixam em chamas.'],
- [61,'Depois da batalha','Os quatro porta-aviões japoneses vão a pique até o dia 5. O Yorktown afunda no dia 7, torpedeado por um submarino.']];
-const KB=[[0,179,31.9],[7,179.65,31.27],[30,180.6,30.4],[41,180.85,30.55],[60,180.95,31.5],[68,180.95,31.6]],
- T16=[[0,185.1,32.1],[18,184.5,31.6],[42,184.1,31.2],[68,184.6,31]],T17=[[0,184.3,32.6],[22,183.9,32.1],[48,183.4,31.8],[68,183.4,31.75]];
-const SHIPS=[
- {n:'Akagi',j:1,bb:1,p:KB,o:[.3,-.22],hit:[42.7],sink:63.4},{n:'Kaga',j:1,p:KB,o:[-.3,-.22],hit:[42],sink:62},
- {n:'Soryu',j:1,p:KB,o:[-.3,.22],hit:[43.3],sink:62.4},{n:'Hiryu',j:1,bb:1,p:KB,o:[.3,.22],hit:[58.5],sink:64.2},
- {n:'Enterprise',d:'6',p:T16,o:[-.4,.12],hit:[]},{n:'Hornet',d:'8',p:T16,o:[.42,-.36],hit:[]},{n:'Yorktown',d:'5',p:T17,o:[0,0],hit:[50,53.6],sink:65.6}];
-const sh=n=>SHIPS.find(s=>s.n===n),along=(p,t)=>{let i=0;while(i<p.length-2&&t>p[i+1][0])i++;const a=p[i],b=p[i+1],k=cl((t-a[0])/(b[0]-a[0]),0,1);return[mix(a[1],b[1],k),mix(a[2],b[2],k)]};
-const posOf=(s,t)=>{const stop=s.j&&s.hit.length?s.hit[0]+.5:99,q=along(s.p,Math.min(t,stop));return[q[0]+s.o[0],q[1]+s.o[1]]};
-const at=(x,t)=>x==='Midway'?MID:posOf(sh(x),t);
-const FLY=[ // origem, destino, saída, chegada, quantos, lado, curva
- ['Akagi','Midway',7,13,8,1,.1],['Hiryu','Midway',7.3,13.4,8,1,.16],['Midway','Akagi',16,29,7,1,.12],['Midway','Hiryu',16.5,30,7,1,.06],
- ['Hornet','Akagi',19,34,9,0,-.1,'low'],['Enterprise','Kaga',19.6,42,10,0,-.42],['Yorktown','Soryu',22,43.2,8,0,.05],
- ['Hiryu','Yorktown',46.6,50,8,1,.12],['Hiryu','Yorktown',50.6,53.6,6,1,-.1],['Enterprise','Hiryu',54,58.5,10,0,.14]];
-const SHOT=[[0,182,30.2,8],[6,180.6,30.1,5.4],[12.2,182.4,28.45,3],[17.6,183.7,30.9,4.6],[23.2,180.7,30.4,3.4],[31,181,30.4,3.2],[37,181.4,30.5,4],[40.6,180.9,30.5,2.4],[46,182.2,31.1,4.6],[54.4,182,31.2,4.8],[58,181,31.3,3],[61,182.2,30.4,7.2]];
-const shot=t=>{let i=0;while(i<SHOT.length-1&&t>=SHOT[i+1][0])i++;const b=SHOT[i],a=SHOT[Math.max(0,i-1)],k=still?1:ease(cl((t-b[0])/2.2,0,1)),s=mix(a[3],b[3],k);return{x:mix(a[1],b[1],k),y:my(mix(a[2],b[2],k)),z:Math.min(W/s,H/(s*.82))}};
-
-/* ---------- desenho ---------- */
-const probe=document.body.appendChild(document.createElement('i'));probe.hidden=true;
-function paint(){for(const k of['bg','ink','soft','sea','shoal','land','red','halo','usa']){probe.style.color=`var(--${k})`;col[k]=getComputedStyle(probe).color}dirty=true;drawPac()}
-function world(g,c,w,h){g.fillStyle=col.sea;g.fillRect(0,0,w,h);const dpr=g.canvas.width/w;
- const st=c.z>30?1:c.z>9?10:30;g.lineWidth=1;g.strokeStyle=col.shoal;g.globalAlpha=.55;g.beginPath();
- for(let x=Math.ceil((c.x-w/2/c.z)/st)*st;x<=c.x+w/2/c.z;x+=st){const q=(x-c.x)*c.z+w/2;g.moveTo(q,0);g.lineTo(q,h)}
- for(let a=-60;a<=80;a+=st){const q=h/2-(my(a)-c.y)*c.z;if(q>=0&&q<=h){g.moveTo(0,q);g.lineTo(w,q)}}g.stroke();g.globalAlpha=1;
- if(!land)return;const off=[];for(let k=-2;k<=2;k++)if((k*360+360-c.x)*c.z>-w/2&&(k*360-360-c.x)*c.z<w/2)off.push(k*360);
- const go=f=>{for(const o of off){g.save();g.setTransform(dpr*c.z,0,0,-dpr*c.z,dpr*(w/2+(o-c.x)*c.z),dpr*(h/2+c.y*c.z));f();g.restore()}};
- g.lineJoin='round';go(()=>{g.strokeStyle=col.shoal;g.lineWidth=9/c.z;g.stroke(land)});go(()=>{g.fillStyle=col.land;g.fill(land,'evenodd')})}
-const P=(lo,la)=>[(lo-cam.x)*cam.z+W/2,H/2-(my(la)-cam.y)*cam.z];
-const near=(lo,x)=>lo+360*Math.round((x-lo)/360);
-function text(g,s,x,y,sz=15,al='center'){g.font=`700 ${sz}px Barlow,"Segoe UI",sans-serif`;g.textAlign=al;g.lineJoin='round';g.lineWidth=4;g.strokeStyle=col.halo;g.strokeText(s,x,y);g.fillStyle=col.ink;g.fillText(s,x,y)}
-function flag(lo,la,c,lab){const[x,y]=P(near(lo,cam.x),la);cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(x+5,y+1,8,3,0,0,7);cx.fill();cx.fillStyle=col.ink;cx.fillRect(x-1.5,y-34,3,34);cx.fillStyle=c;cx.beginPath();cx.moveTo(x+1,y-34);cx.quadraticCurveTo(x+11,y-39,x+24,y-32);cx.lineTo(x+20,y-25);cx.lineTo(x+24,y-17);cx.quadraticCurveTo(x+11,y-23,x+1,y-18);cx.fill();if(lab)text(cx,lab,x,y+18)}
-function atoll(){const[x,y]=P(near(MID[0],cam.x),MID[1]),r=cl(cam.z*.16,7,30);cx.fillStyle=col.shoal;cx.beginPath();cx.arc(x,y,r*1.25,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=r*.12;cx.beginPath();cx.arc(x,y,r,-.4,4.1);cx.stroke();
- cx.fillStyle=col.land;cx.beginPath();cx.ellipse(x-r*.15,y+r*.5,r*.42,r*.2,-.35,0,7);cx.fill();cx.beginPath();cx.ellipse(x+r*.55,y+r*.38,r*.26,r*.18,.5,0,7);cx.fill();text(cx,'Midway',x,y+r*1.25+17)}
-function smoke(x,y,t0,k=1){const a=T-t0;if(a<0)return;const u=cl(a/1.2,0,1),z=cl(cam.z/90,.6,1.5)*k;
- if(a<.8){cx.strokeStyle='#fff';cx.globalAlpha=1-a/.8;cx.lineWidth=3;cx.beginPath();cx.arc(x,y,a*44*z,0,7);cx.stroke()}
- for(let i=0;i<14;i++){const g=still?i/14:(T*.32+i/14)%1;cx.globalAlpha=u*(1-g)*.55;cx.fillStyle=g<.25?'#ff9d2e':'#2a2c2e';const w=Math.sin(i*2.4+T)*4*g;cx.beginPath();cx.arc(x+(g*34+w)*z,y-g*46*z,(4+g*13)*z,0,7);cx.fill()}
- cx.globalAlpha=u;cx.fillStyle='#ffcf4a';cx.beginPath();cx.arc(x,y,(4+Math.sin(T*17)*1.2)*z,0,7);cx.fill();cx.globalAlpha=1}
-function ship(s){const a=posOf(s,T),b=posOf(s,T+.4),[x,y]=P(...a),[x2,y2]=P(...b);if(x<-80||x>W+80||y<-80||y>H+80)return;
- let h=Math.hypot(x2-x,y2-y)>.02?Math.atan2(y2-y,x2-x):s.h||0;s.h=h;const L=cl(cam.z*.42,26,74),w=L*.2,gone=s.sink?cl((T-s.sink)/1.6,0,1):0,moving=!(s.hit.length&&T>s.hit.at(-1)+.5);
- cx.save();cx.translate(x,y);cx.rotate(h);
- if(moving){cx.fillStyle='#fff';cx.globalAlpha=.4;cx.beginPath();cx.moveTo(L*.45,0);cx.lineTo(-L*1.3,-w*1.2);cx.lineTo(-L*.9,0);cx.lineTo(-L*1.3,w*1.2);cx.fill()}
- cx.globalAlpha=1-gone;const k=1-gone*.35;cx.scale(k,k);
- const hull=(d,c)=>{cx.fillStyle=c;cx.beginPath();cx.moveTo(-L/2,-w/2+d);cx.lineTo(L*.32,-w/2+d);cx.quadraticCurveTo(L*.47,-w*.38+d,L/2,d);cx.quadraticCurveTo(L*.47,w*.38+d,L*.32,w/2+d);cx.lineTo(-L/2,w/2+d);cx.fill()};
- hull(L*.06,'rgba(0,0,0,.3)');hull(0,s.j?'#d9b27a':'#3e5563');cx.strokeStyle=s.j?'#a97e45':'#7d96a3';cx.lineWidth=1;cx.setLineDash([L*.08,L*.05]);cx.beginPath();cx.moveTo(-L*.44,0);cx.lineTo(L*.4,0);cx.stroke();cx.setLineDash([]);
- cx.fillStyle=s.j?'#6b4f2a':'#1d2c35';cx.fillRect(L*.02,s.bb?-w*.55:w*.28,L*.13,w*.27);
- if(s.j){cx.fillStyle='#cf2318';cx.beginPath();cx.arc(L*.31,0,w*.33,0,7);cx.fill()}else{cx.fillStyle='#fff';cx.font=`700 ${w*.8}px Barlow,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(s.d,L*.31,1);cx.textBaseline='alphabetic'}
- cx.restore();cx.globalAlpha=1;
- if(gone<1)for(const t of s.hit){cx.save();if(gone){cx.beginPath();cx.rect(0,0,W,H);cx.clip()}smoke(x+(t===53.6?L*.2:0),y,t,1-gone);cx.restore()}
- if(gone){cx.strokeStyle='#fff';cx.lineWidth=2;cx.globalAlpha=.8*gone;cx.beginPath();cx.moveTo(x-8,y-8);cx.lineTo(x+8,y+8);cx.moveTo(x+8,y-8);cx.lineTo(x-8,y+8);cx.stroke();cx.globalAlpha=1}
- text(cx,s.n,x,y+w/2+L*.16+14,14)}
-function plane(x,y,h,j,a=1,sz=1){cx.save();cx.globalAlpha=a;cx.translate(x,y);cx.rotate(h);const z=cl(cam.z/75,.8,1.35)*sz;cx.scale(z,z);const b=c=>{cx.fillStyle=c;cx.beginPath();cx.ellipse(0,0,7,1.6,0,0,7);cx.fill();cx.beginPath();cx.moveTo(3.4,0);cx.lineTo(.8,-8);cx.lineTo(-1.6,-8);cx.lineTo(-1.2,8);cx.lineTo(.8,8);cx.fill();cx.fillRect(-6.6,-3,2,6)};
- cx.translate(3,5);b('rgba(0,0,0,.22)');cx.translate(-3,-5);b(j?'#f7f3e6':col.usa);if(j){cx.fillStyle='#cf2318';for(const q of[-5.4,5.4]){cx.beginPath();cx.arc(-.2,q,1.5,0,7);cx.fill()}}cx.restore()}
-function flight([a,b,t0,t1,n,j,bend,low]){if(T<t0||T>t1+(low?2.6:.5))return;const A=at(a,t0),B=at(b,t1),dx=B[0]-A[0],dy=B[1]-A[1],C=[(A[0]+B[0])/2-dy*bend*2,(A[1]+B[1])/2+dx*bend*2];
- const q=k=>P((1-k)**2*A[0]+2*k*(1-k)*C[0]+k*k*B[0],(1-k)**2*A[1]+2*k*(1-k)*C[1]+k*k*B[1]);
- const f=cl((T-t0)/(t1-t0),0,1);cx.setLineDash([3,7]);cx.lineWidth=2;cx.strokeStyle=j?col.red:col.usa;cx.globalAlpha=.65;cx.beginPath();for(let k=0;k<=f+.001;k+=.04){const p=q(k);k?cx.lineTo(...p):cx.moveTo(...p)}cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;
- const gap=19/Math.max(60,Math.hypot((B[0]-A[0])*cam.z,(my(B[1])-my(A[1]))*cam.z));const spread=Math.min(1,f*6,(1-f)*8+.35);
- for(let i=0;i<n;i++){const k=cl(f-Math.floor(i/3)*gap,0,1);if(!k)continue;const p=q(k),p2=q(Math.min(1.02,k+.01)),h=Math.atan2(p2[1]-p[1],p2[0]-p[0]),o=((i%3)-1)*19*spread;
-  let al=1;if(low){const die=t1-2.6+i*.42;if(T>die){al=1-(T-die)/.7;if(al>0){cx.globalAlpha=al;cx.fillStyle='#ff9d2e';cx.beginPath();cx.arc(p[0]-Math.sin(h)*o,p[1]+Math.cos(h)*o,5+9*(1-al),0,7);cx.fill()}}}else if(T>t1)al=1-(T-t1)/.5;
-  if(al>0)plane(p[0]-Math.sin(h)*o,p[1]+Math.cos(h)*o,h,j,al)}}
-function battle(){atoll();if(T>13&&T<24){const[x,y]=P(...MID);smoke(x-6,y+6,13,.8);smoke(x+12,y+5,13.6,.7)}
- for(const s of SHIPS)ship(s);
- if(T>27&&T<44){const c=along(KB,T),n=6;for(let i=0;i<n;i++){const an=T*.9+i*6.28/n,[x,y]=P(c[0]+Math.cos(an)*.85,c[1]+Math.sin(an)*.62);plane(x,y,-an-1.57,1,cl(Math.min(T-27,44-T),0,1),.85)}}
- for(const f of FLY)flight(f)}
-function draw(){world(cx,cam,W,H);
- if(phase==='guess'||phase==='res'){tries.forEach((t,i)=>flag(t.p[0],t.p[1],t.d<NEAR?'#2f9e52':col.soft,phase==='res'?'':String(i+1)+'ª'));if(pin)flag(pin[0],pin[1],col.red);
-  if(phase==='res'){const b=best();if(b){const m=P(near(MID[0],cam.x),MID[1]),g=P(near(b.p[0],near(MID[0],cam.x)),b.p[1]);cx.strokeStyle=col.red;cx.lineWidth=3;cx.setLineDash([8,6]);cx.beginPath();cx.moveTo(...g);cx.lineTo(...m);cx.stroke();cx.setLineDash([])}atoll()}}
- else battle()}
-
-/* ---------- jogo ---------- */
-const dist=(a,b)=>{const s=Math.sin((b[1]-a[1])*R/2)**2+Math.cos(a[1]*R)*Math.cos(b[1]*R)*Math.sin((b[0]-a[0])*R/2)**2;return 12742*Math.asin(Math.sqrt(s))};
-const best=()=>tries.length?tries.reduce((a,b)=>b.d<a.d?b:a):null,sq=d=>d<NEAR?'🟩':d<2500?'🟨':'🟥';
-const score=()=>{const b=best();return b?Math.round(1000*Math.exp(-Math.max(0,b.d-60)/2500)*[1,.8,.6][tries.indexOf(b)]):0};
-const HINT=['Dica: foi no oceano Pacífico, ao norte da linha do Equador.','Última dica: é um atol minúsculo, a uns 2.100 km a noroeste de Honolulu, no Havaí.'];
-const show=p=>{for(const i of['pGuess','pRes','pBat','pDec','pDecR','pEnd'])$(i).hidden=i!==p};
-function flyTo(c,ms=1800,cb){c.x=near(c.x,cam.x)===c.x?c.x:c.x;const dx=near(cam.x,c.x);cam.x=dx;if(still)ms=0;fly={a:{...cam},b:c,t:0,ms,cb};dirty=true}
-function list(){$('tries').textContent='';tries.forEach((t,i)=>{const d=document.createElement('div');d.textContent=`${sq(t.d)} ${i+1}ª tentativa: ${nf(t.d)} km de distância`;$('tries').append(d)})}
-function confirm_(){if(!pin||phase!=='guess')return;const d=dist(pin,MID);tries.push({p:pin,d});pin=null;$('ok').disabled=true;list();dirty=true;if(d<NEAR||tries.length===3)reveal();else $('msg').textContent=HINT[tries.length-1]}
-function reveal(quick){phase='res';pin=null;show('pRes');$('zoom').hidden=true;$('pts').textContent=nf(score());const b=best();
- $('resTxt').textContent=!b?'Midway é um atol no meio do Pacífico Norte, a noroeste do Havaí.':b.d<50?'Em cheio! Você marcou bem em cima do atol.':b.d<NEAR?`Acertou! Seu palpite ficou a ${nf(b.d)} km do atol.`:`Seu melhor palpite ficou a ${nf(b.d)} km. Midway fica no meio do Pacífico Norte, a noroeste do Havaí.`;
- const g=b?near(b.p[0],MID[0]):MID[0],y0=b?my(b.p[1]):my(MID[1]),y1=my(MID[1]),z=Math.max(H/230,Math.min(W/60,W/(Math.abs(g-MID[0])*1.35+12),H/(Math.abs(y0-y1)*1.5+12)));flyTo({x:(g+MID[0])/2,y:(y0+y1)/2,z},quick?0:1800)}
-function start(){phase='bat';T=0;decided=false;$('ttl').textContent='Batalha de Midway';show('pBat');$('zoom').hidden=true;last=0;cap();audio();const s=shot(0);playing=false;flyTo(s,2600,()=>{playing=true;btn()});btn()}
-const btn=()=>{$('play').textContent=playing?'Pausar':T>=END?'Rever':'Continuar'};
-let ci=-1;function cap(){let i=0;while(i<CAP.length-1&&T>=CAP[i+1][0])i++;if(i!==ci){ci=i;$('clk').textContent=CAP[i][1];$('cap').textContent=CAP[i][2]}
- $('seek').value=T;const k=SHIPS.map(s=>s.sink&&T>s.sink?'gone':s.hit.some(t=>T>t)?'fire':'').join();if(k!==cap.k){cap.k=k;$('fleet').innerHTML=SHIPS.map((s,i)=>`<span class="${s.j?'jp':'us'} ${k.split(',')[i]}"><i></i>${s.n}</span>`).join('')}}
-function decide(){playing=false;decided=true;show('pDec');hush()}
-function answer(a){show('pDecR');$('dT').textContent=a?'Nagumo não arriscou':'Foi a escolha de Nagumo';
- $('dX').textContent=a?'O contra-almirante Yamaguchi, a bordo do Hiryu, defendia atacar logo. Nagumo preferiu recolher os aviões e preparar um ataque completo.':'Ele quis atacar com força total. O contra-almirante Yamaguchi achava a demora perigosa, e historiadores ainda debatem se havia saída melhor.'}
-function finish(){playing=false;phase='end';show('pEnd');hush();const b=best();$('mine').textContent=b?`Seu resultado: ${tries.map(t=>sq(t.d)).join('')} ${nf(score())} pontos`:'';$('campanha').hidden=$('fontes').hidden=false;drawPac()}
-function seek(v){T=+v;if(T>DEC)decided=true;cap();dirty=true}
-
-/* ---------- som gerado na hora ---------- */
-let ac,eng;function audio(){if(ac||!sound)return;try{ac=new AudioContext();const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;audio.n=n;eng=ac.createGain();eng.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=260;f.connect(eng);eng.connect(ac.destination);for(const h of[62,65.5,93]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=h;o.connect(f);o.start()}const w=ac.createBufferSource();w.buffer=n;w.loop=true;w.connect(f);w.start()}catch(e){ac=null}}
-const hush=()=>{if(ac)eng.gain.setTargetAtTime(0,ac.currentTime,.2)};
-function boom(){if(!ac||!sound)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=audio.n;f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(60,t+1.3);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+1.5);s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t,0,1.6)}
-const BOOMS=[13,13.6,...SHIPS.flatMap(s=>s.hit)];
-
-/* ---------- laço ---------- */
-function frame(now){const dt=Math.min(.05,(now-(last||now))/1000);last=now;
- if(fly){fly.t+=dt*1000;const k=fly.ms?ease(cl(fly.t/fly.ms,0,1)):1,{a,b}=fly;cam={x:mix(a.x,b.x,k),y:mix(a.y,b.y,k),z:Math.exp(mix(Math.log(a.z),Math.log(b.z),k))};dirty=true;if(k>=1){const c=fly.cb;fly=null;c&&c()}}
- else if(phase==='bat'||phase==='end'){if(playing){const o=T;T=Math.min(END,T+dt);for(const b of BOOMS)if(o<b&&T>=b)boom();if(ac&&sound)eng.gain.setTargetAtTime(FLY.some(f=>T>f[2]&&T<f[3])?.05:.012,ac.currentTime,.3);cap();dirty=true;if(!decided&&T>=DEC)decide();else if(T>=END)finish()}cam=shot(T)}
- if(dirty&&W){draw();dirty=false}requestAnimationFrame(frame)}
-function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);limit();dirty=true}
-function limit(){const mn=H/200;if(phase==='guess'){cam.z=cl(cam.z,mn,60);const s=H/2/cam.z;cam.y=cl(cam.y,-82+s,122-s);if(cam.x>180)cam.x-=360;if(cam.x<-180)cam.x+=360}}
-const PACB=[['Pearl Harbor, 1941',-157.95,21.35,0,24],['Mar de Coral, 1942',155,-14,0,24],['Midway, 1942',-177.37,28.21,0,-12],['Guadalcanal, 1942',160,-9.5,0,-12],['Golfo de Leyte, 1944',125.5,10.8,0,24],['Iwo Jima, 1945',141.3,24.8,8,-12],['Okinawa, 1945',128,26.5,-6,24]];
-function drawPac(){const c=$('pac'),r=c.getBoundingClientRect();if(!r.width||!col.sea)return;const d=Math.min(2,devicePixelRatio||1),g=c.getContext('2d');c.width=r.width*d;c.height=r.height*d;g.setTransform(d,0,0,d,0,0);const q={x:164,y:7,z:Math.min(r.width/104,r.height/72)};world(g,q,r.width,r.height);
- const pts=PACB.map(([n,lo,la,ox,oy])=>[n,(near(lo,q.x)-q.x)*q.z+r.width/2,r.height/2-(my(la)-q.y)*q.z,ox,oy]);g.strokeStyle=col.red;g.lineWidth=2;g.setLineDash([5,6]);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[1],p[2]):g.moveTo(p[1],p[2]));g.stroke();g.setLineDash([]);
- for(const[n,x,y,ox,oy]of pts){g.fillStyle=col.halo;g.beginPath();g.arc(x,y,8,0,7);g.fill();g.fillStyle=col.red;g.beginPath();g.arc(x,y,5.5,0,7);g.fill()}
- for(const[n,x,y,ox,oy]of pts){const s=r.width<520?13:15;g.font=`700 ${s}px Barlow`;const w=g.measureText(n).width/2+6;text(g,n,cl(x+ox,w,r.width-w),y+oy,s)}}
-
-/* ---------- controles ---------- */
-const ptr=new Map();let moved=0,pinch=0;const zoomAt=(f,x=W/2,y=H/2)=>{if(phase!=='guess')return;fly=null;const lx=cam.x+(x-W/2)/cam.z,ly=cam.y-(y-H/2)/cam.z;cam.z=cl(cam.z*f,H/200,60);cam.x=lx-(x-W/2)/cam.z;cam.y=ly+(y-H/2)/cam.z;limit();dirty=true};
-const place=(x,y)=>{let lo=cam.x+(x-W/2)/cam.z;lo=((lo+540)%360+360)%360-180;pin=[lo,iy(cam.y-(y-H/2)/cam.z)];$('ok').disabled=false;dirty=true};
-cv.addEventListener('pointerdown',e=>{if(phase!=='guess')return;cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;pinch=0});
-cv.addEventListener('pointermove',e=>{const o=ptr.get(e.pointerId);if(!o||phase!=='guess')return;const n=[e.clientX,e.clientY];ptr.set(e.pointerId,n);if(ptr.size===1){const dx=n[0]-o[0],dy=n[1]-o[1];moved+=Math.hypot(dx,dy);if(moved>6){fly=null;cam.x-=dx/cam.z;cam.y+=dy/cam.z;limit();dirty=true}}else{moved=99;const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=cv.getBoundingClientRect();if(pinch)zoomAt(d/pinch,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);pinch=d}});
-const up=e=>{if(!ptr.delete(e.pointerId))return;pinch=0;if(e.type==='pointerup'&&!ptr.size&&moved<=6&&phase==='guess'){const r=cv.getBoundingClientRect();place(e.clientX-r.left,e.clientY-r.top)}};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{if(phase!=='guess')return;e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
-cv.addEventListener('keydown',e=>{if(phase!=='guess')return;const s=60/cam.z,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,s],ArrowDown:[0,-s]}[e.key];if(m){cam.x+=m[0];cam.y+=m[1];limit()}else if(e.key==='+'||e.key==='=')zoomAt(1.4);else if(e.key==='-')zoomAt(.7);else if(e.key==='Enter')place(W/2,H/2);else return;e.preventDefault();dirty=true});
-$('zin').onclick=()=>zoomAt(1.6);$('zout').onclick=()=>zoomAt(.625);$('ok').onclick=confirm_;$('skip').onclick=()=>reveal();$('go').onclick=start;
-$('play').onclick=()=>{if(fly)return;playing=!playing;audio();if(!playing)hush();btn()};
-$('seek').oninput=e=>{fly=null;playing=false;hush();seek(e.target.value);btn()};
-$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'Som ligado':'Som desligado';$('snd').setAttribute('aria-pressed',sound);sound?audio():hush()};
-$('dA').onclick=()=>answer(1);$('dB').onclick=()=>answer(0);$('dGo').onclick=()=>{show('pBat');playing=true;btn()};
-$('again').onclick=start;$('buy').onclick=()=>{$('buymsg').hidden=false};
-$('new').onclick=()=>{tries=[];pin=null;phase='guess';T=0;show('pGuess');list();$('zoom').hidden=false;$('ok').disabled=true;$('ttl').textContent='Onde foi a Batalha de Midway?';$('msg').textContent='Arraste o mapa e toque onde você acha que foi. Você tem 3 tentativas.';$('campanha').hidden=$('fontes').hidden=true;flyTo({x:-60,y:20,z:H/200},900,limit)};
-$('share').onclick=async()=>{const b=best(),s=`Batalha do Dia: Midway\n${b?`${tries.map(t=>sq(t.d)).join('')} ${nf(score())} pontos, melhor palpite a ${nf(b.d)} km`:'Assisti à batalha no mapa animado'}`;try{await navigator.clipboard.writeText(s);$('share').textContent='Copiado'}catch{$('mine').textContent=s;$('share').textContent='Copie o texto acima'}setTimeout(()=>$('share').textContent='Copiar resultado',2500)};
-new ResizeObserver(size).observe($('map'));new ResizeObserver(()=>drawPac()).observe($('pac'));
-new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
-document.fonts?.ready.then(()=>{dirty=true;drawPac()});
-fetch('land.json').then(r=>r.json()).then(a=>{land=new Path2D();for(const p of a){for(let i=0;i<p.length;i+=2){const x=p[i]/10,y=my(cl(p[i+1]/10,-84,84));i?land.lineTo(x,y):land.moveTo(x,y)}land.closePath()}dirty=true;drawPac()}).catch(()=>{$('msg').textContent='O mapa não carregou. Recarregue a página para tentar de novo.'});
-const boot=d=>{size();paint();if(d?.tries?.length||d?.phase&&d.phase!=='guess'){tries=d.tries||[];list();if(d.phase==='guess')$('msg').textContent=HINT[tries.length-1]||$('msg').textContent;else{reveal(true);if(d.phase==='end'){T=END;decided=true;fly=null;cap();finish()}}}requestAnimationFrame(frame)};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({tries,phase:phase==='bat'?'res':phase}));hot?.ready?hot.ready(boot):boot(hot?.data);
-}</script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#202c30" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Batalha do Dia · Prosa Histórica</title>
+    <link rel="icon" href="media/rosa.svg" />
+    <link
+      rel="preload"
+      href="fonts/league-gothic-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="estilo.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <p id="demo" hidden>Versão de teste. Nada é cobrado.</p>
+    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M3 12h17m-7-7 7 7-7 7" />
+      </symbol>
+      <symbol id="key" viewBox="0 0 24 24">
+        <circle cx="16.5" cy="7.5" r="5.5" />
+        <path d="M13 12 3 22m1-1 3 2m0-6 3 3" />
+      </symbol>
+      <symbol id="calendar" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="1" />
+        <path d="M3 10h18M8 3v4m8-4v4" />
+      </symbol>
+      <symbol id="start" viewBox="0 0 24 24">
+        <path fill="currentColor" d="m6 4 13 8-13 8z" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24">
+        <path stroke-width="4" d="M7 4v16m10-16v16" />
+      </symbol>
+      <symbol id="speaker" viewBox="0 0 24 24">
+        <path d="M2 9h4l6-5v16l-6-5H2zM16 8q4 4 0 8m3-11q7 7 0 14" />
+      </symbol>
+      <symbol id="mute" viewBox="0 0 24 24">
+        <path d="M2 9h4l6-5v16l-6-5H2zM16 9l6 6m0-6-6 6" />
+      </symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="13" rx="1" />
+        <path d="M5 16H3V3h13v2" />
+      </symbol>
+    </svg>
+    <header id="mast">
+      <div class="brand">
+        <img src="media/rosa.svg" alt="" width="40" height="40" />Prosa
+        Histórica
+      </div>
+      <button class="plain" id="login">
+        <svg><use href="#key" /></svg><span>Já comprei</span>
+      </button>
+      <button class="plain" id="back" hidden>
+        <svg class="reverse"><use href="#arrow" /></svg>Voltar
+      </button>
+    </header>
+    <main>
+      <noscript>Ative o JavaScript para jogar a Batalha do Dia.</noscript>
+      <section
+        id="stage"
+        class="spread"
+        data-state="pGuess"
+        aria-labelledby="ttl"
+      >
+        <div id="head">
+          <div class="date">
+            <strong>Batalha do Dia</strong
+            ><span
+              ><svg><use href="#calendar" /></svg>4 de junho de 1942</span
+            >
+          </div>
+          <h1 id="ttl">Onde foi a Batalha de Midway?</h1>
+        </div>
+        <div id="map">
+          <canvas
+            id="cv"
+            tabindex="0"
+            role="application"
+            aria-label="Mapa-múndi. Arraste para mover e toque para marcar. No teclado, use as setas para mover, mais e menos para ajustar o zoom e Enter para marcar o centro."
+          ></canvas>
+          <div id="zoom">
+            <button id="zin" aria-label="Aproximar mapa">+</button
+            ><button id="zout" aria-label="Afastar mapa">−</button>
+          </div>
+          <div id="sight" aria-hidden="true"></div>
+          <div id="north" aria-hidden="true">
+            N<img src="media/rosa.svg" width="74" height="74" alt="" />
+          </div>
+          <output id="coords" aria-live="off" hidden></output>
+          <span class="credit" hidden>Recriação</span>
+        </div>
+        <div id="ctl">
+          <div id="pGuess" class="panel">
+            <div id="attempt">
+              <strong id="attemptText">Tentativa 1 de 3</strong>
+              <div aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+            <p id="msg" aria-live="polite">
+              Arraste o mapa e toque onde você acha que foi a batalha.
+            </p>
+            <div id="tries" aria-live="polite"></div>
+            <button id="ok" disabled>
+              Confirmar palpite <svg><use href="#arrow" /></svg>
+            </button>
+            <button id="skip" class="plain">Ver resposta</button>
+          </div>
+          <div id="pRes" class="panel" hidden>
+            <p class="number"><span id="pts"></span> <small>pontos</small></p>
+            <p id="resTxt"></p>
+            <button id="go">
+              <svg><use href="#start" /></svg>Ver a batalha
+            </button>
+          </div>
+          <div id="pBat" class="panel" hidden>
+            <h2 id="clk"></h2>
+            <p id="cap" aria-live="polite"></p>
+            <div id="fleet"></div>
+            <div class="timeline">
+              <span id="time">0:00</span
+              ><input
+                type="range"
+                id="seek"
+                min="0"
+                max="68"
+                step="0.1"
+                value="0"
+                aria-label="Momento da batalha"
+              /><span>1:08</span>
+            </div>
+            <div class="row">
+              <button id="play">
+                <svg><use href="#pause" /></svg><span>Pausar</span></button
+              ><button id="snd" class="alt" aria-pressed="true">
+                <svg><use href="#speaker" /></svg><span>Som ligado</span>
+              </button>
+            </div>
+          </div>
+          <div id="pDec" class="panel" hidden>
+            <h2>Você é Nagumo. E agora?</h2>
+            <p>
+              Os aviões que voltam de Midway precisam pousar, e a reserva está
+              no meio da troca de armamento.
+            </p>
+            <button id="dA" class="option">
+              Atacar já, com o que estiver pronto
+            </button>
+            <button id="dB" class="option">
+              Recolher os aviões e atacar com tudo
+            </button>
+          </div>
+          <div id="pDecR" class="panel" hidden>
+            <h2 id="dT"></h2>
+            <p id="dX"></p>
+            <button id="dGo">
+              Continuar <svg><use href="#arrow" /></svg>
+            </button>
+          </div>
+          <div id="pEnd" class="panel" hidden>
+            <h2>4 a 1</h2>
+            <p>
+              Em porta-aviões perdidos. Morreram cerca de 3 mil japoneses e 307
+              americanos, e o Japão perdeu a iniciativa no Pacífico.
+            </p>
+            <p id="mine"></p>
+            <button id="preview">
+              Ver prévia de Stalingrado <svg><use href="#arrow" /></svg>
+            </button>
+            <div class="row">
+              <button class="alt" id="share">Copiar resultado</button
+              ><button class="alt" id="again">Rever batalha</button>
+            </div>
+            <div class="row">
+              <button id="new" class="plain">Jogar de novo</button
+              ><button class="plain" id="more">Mapa e fontes</button>
+            </div>
+          </div>
+        </div>
+        <img id="naval" src="media/esquadra.svg" alt="" />
+      </section>
+      <section class="spread story" hidden id="story">
+        <div class="art">
+          <img
+            src="media/stalingrado.webp"
+            alt="Dois soldados atrás de uma mureta, diante do prédio em ruínas na praça coberta de neve."
+          />
+          <video
+            playsinline
+            hidden
+            id="clip"
+            aria-label="Recriação de Stalingrado"
+          ></video>
+          <span class="credit">Recriação</span>
+        </div>
+        <div id="pages">
+          <div class="panel" id="intro" hidden>
+            <h1>Stalingrado, 1942</h1>
+            <p>Casa de Pavlov, em frente à Praça 9 de Janeiro.</p>
+            <button id="advance">
+              Ir para a decisão <svg><use href="#arrow" /></svg>
+            </button>
+          </div>
+          <div class="panel" id="dilemma" hidden>
+            <h1>Porão ou alto do prédio?</h1>
+            <p>
+              Você defende a Casa de Pavlov. Onde colocaria o fuzil antitanque?
+            </p>
+            <button class="option" id="low">No porão</button
+            ><button class="option" id="high">No alto do prédio</button>
+          </div>
+          <div class="panel" id="offer" hidden>
+            <h1 id="product">Stalingrado</h1>
+            <p id="pitch"></p>
+            <p id="included"></p>
+            <p class="number" id="price"></p>
+            <button id="buy">
+              Comprar <svg><use href="#arrow" /></svg>
+            </button>
+            <button id="access" class="plain">
+              <svg><use href="#key" /></svg>Já comprei
+            </button>
+          </div>
+          <div class="panel" hidden id="pending">
+            <h1>Aguardando pagamento</h1>
+            <p id="payText">
+              Conclua o pagamento na outra aba e volte aqui para pegar seu
+              código.
+            </p>
+            <a
+              class="button"
+              id="checkout"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Abrir pagamento <svg><use href="#arrow" /></svg
+            ></a>
+            <button class="plain" id="check">Já paguei</button>
+            <button id="simulate" hidden>Aprovar pagamento simulado</button>
+            <button class="plain" id="useCode">Já tenho um código</button>
+            <p role="status" id="status"></p>
+          </div>
+          <div class="panel" id="approved" hidden>
+            <h1>Pagamento aprovado</h1>
+            <p>Guarde este código para entrar em outro aparelho.</p>
+            <output id="code"></output>
+            <button id="copyCode" class="alt">
+              <svg><use href="#copy" /></svg><span>Copiar código</span>
+            </button>
+            <button id="enter">
+              Abrir minha compra <svg><use href="#arrow" /></svg>
+            </button>
+          </div>
+          <form class="panel" id="signIn" hidden>
+            <h1>Já comprei</h1>
+            <label for="input">Digite ou cole seu código de acesso.</label>
+            <input
+              id="input"
+              autocomplete="off"
+              autocapitalize="characters"
+              placeholder="PROSA-XXXX-XXXX-XXXX"
+              maxlength="32"
+              spellcheck="false"
+              required
+            />
+            <button>
+              Entrar <svg><use href="#arrow" /></svg>
+            </button>
+          </form>
+          <div class="panel" id="library" hidden>
+            <h1>Minhas batalhas</h1>
+            <div id="titles"></div>
+            <button class="plain" id="exit">Sair deste aparelho</button>
+          </div>
+          <div class="panel" id="content" hidden>
+            <h1 id="chapter"></h1>
+            <div id="paid"></div>
+            <button class="alt" id="shelf">Minhas batalhas</button>
+          </div>
+          <div class="panel" id="notice" hidden>
+            <h1 id="noticeTitle"></h1>
+            <p id="info"></p>
+            <button id="retry">Tentar de novo</button>
+          </div>
+          <p role="alert" id="error"></p>
+        </div>
+      </section>
+    </main>
+    <dialog id="sources" aria-labelledby="sourcesTitle">
+      <div class="row">
+        <h2 id="sourcesTitle">Guerra no Pacífico</h2>
+        <button id="close" class="alt" aria-label="Fechar">×</button>
+      </div>
+      <canvas
+        id="pac"
+        role="img"
+        aria-label="Mapa da campanha de Pearl Harbor a Okinawa"
+      ></canvas>
+      <h2>Fontes de Midway</h2>
+      <p>
+        As fontes divergem em alguns minutos. Os horários de 6h30 e 9h20 são
+        aproximados.
+      </p>
+      <nav aria-label="Fontes históricas">
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://www.history.navy.mil/content/dam/nhhc/browse-by-topic/War%20and%20Conflict/WWII/midway-170519.pdf"
+          >cronologia da Marinha dos EUA</a
+        >
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-006.html"
+          >H-Gram 006</a
+        >
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://www.pacificwar.org/Midway/Nagumo_under_pressure.html"
+          >as decisões de Nagumo</a
+        >
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/midway/mid-4n.htm"
+          >o contra-ataque do Hiryu</a
+        >
+      </nav>
+      <p>
+        Rotas e posições são aproximadas. Navios, aviões e o atol estão fora de
+        escala, e cada avião desenhado representa vários. Mapa de Natural Earth,
+        domínio público.
+      </p>
+    </dialog>
+  </body>
+</html>
