@@ -282,6 +282,8 @@ for (const v of vids) {
       if (clipWantPlay && v.paused) {
         v.play().catch(() => {});
       }
+      // Tempo arrastado antes de o clipe chegar: agora dá para ir ao ponto certo.
+      if (phase === "bat" && !playing) syncVisual(true);
     }
   });
 }
@@ -480,6 +482,11 @@ function syncVisual(userScrub = false) {
   }
   if (phase === "guess" || phase === "res") {
     setMediaMode("map", "map");
+    // Adianta o primeiro clipe da batalha enquanto a pessoa está no mapa.
+    if (!still && preloadClip !== SEGMENTS[0][2]) {
+      preloadClip = SEGMENTS[0][2];
+      loadInto(vids[1 - activeSlot], preloadClip);
+    }
     return;
   }
   if (phase === "dec" || phase === "decR") {
