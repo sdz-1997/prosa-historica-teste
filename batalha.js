@@ -32,59 +32,61 @@ let land = null,
   last = 0,
   dirty = true;
 
-/* ---------- plaquinha datilografada (estilo do episódio) ---------- */
-export function typePlaque(el, main, sub = "") {
-  if (!el) return;
-  if (el._t) clearInterval(el._t);
-  let m = el.querySelector(".plaque-main");
-  let s = el.querySelector(".plaque-sub");
-  if (!m) {
-    m = document.createElement("span");
-    m.className = "plaque-main";
-    el.append(m);
-  }
-  if (sub && !s) {
-    s = document.createElement("span");
-    s.className = "plaque-sub";
-    el.append(s);
-  } else if (!sub && s) {
-    s.remove();
-    s = null;
-  }
-  m.classList.remove("plaque-cursor-target");
-  if (s) s.classList.remove("plaque-cursor-target");
-  if (still) {
-    el.classList.remove("is-typing");
-    m.textContent = main;
-    if (s) s.textContent = sub;
+// Navegação por teclado é imediata, inclusive ao repetir uma tecla.
+const root = document.documentElement;
+document.addEventListener("keydown", () => { root.dataset.teclado = ""; }, true);
+document.addEventListener("pointerdown", () => { delete root.dataset.teclado; }, true);
+
+/* ---------- plaquinha datilografada, como no episódio. O texto inteiro já ocupa o lugar: a placa não muda de tamanho. ---------- */
+export function datilografa(el) {
+  clearInterval(el._t);
+  let alvos = [...el.querySelectorAll(".plaque-main, .plaque-sub")];
+  if (!alvos.length) alvos = [el];
+  const textos = alvos.map((a) => a.textContent);
+  const pronta = () => alvos.forEach((a, i) => (a.textContent = textos[i]));
+  if (still || root.hasAttribute("data-teclado")) return pronta();
+  const partes = alvos.map((a) => {
+    const batido = new Text(),
+      falta = document.createElement("span");
+    a.replaceChildren(batido, falta);
+    return [batido, falta];
+  });
+  const total = textos.join("").length;
+  let n = 0;
+  const bate = () => {
+    let resto = n;
+    partes.forEach(([batido, falta], i) => {
+      const k = cl(resto, 0, textos[i].length);
+      batido.data = textos[i].slice(0, k);
+      falta.textContent = textos[i].slice(k);
+      falta.className =
+        resto >= 0 && k < textos[i].length ? "falta cursor" : "falta";
+      resto -= textos[i].length;
+    });
+    if (n++ >= total) {
+      clearInterval(el._t);
+      pronta();
+    }
+  };
+  bate();
+  el._t = setInterval(bate, 22);
+}
+
+// Os pontos sobem até o total. Acontece uma vez por partida.
+function conta(el, fim) {
+  clearInterval(el._t);
+  if (still || !fim || root.hasAttribute("data-teclado")) {
+    el.textContent = nf(fim);
     return;
   }
-  el.classList.add("is-typing");
-  m.textContent = "";
-  if (s) s.textContent = "";
-  m.classList.add("plaque-cursor-target");
-  const full = sub ? main + "\n" + sub : main;
-  let i = 0;
-  el._t = setInterval(() => {
-    i++;
-    const cut = full.slice(0, i);
-    const nl = cut.indexOf("\n");
-    if (nl === -1) {
-      m.textContent = cut;
-    } else {
-      m.classList.remove("plaque-cursor-target");
-      m.textContent = main;
-      if (s) {
-        s.classList.add("plaque-cursor-target");
-        s.textContent = cut.slice(nl + 1);
-      }
-    }
-    if (i >= full.length) {
-      clearInterval(el._t);
-      el._t = 0;
-      setTimeout(() => el.classList.remove("is-typing"), 650);
-    }
-  }, 24);
+  const t0 = performance.now(),
+    passo = () => {
+      const k = cl((performance.now() - t0) / 900, 0, 1);
+      el.textContent = nf(fim * (1 - (1 - k) ** 3));
+      if (k >= 1) clearInterval(el._t);
+    };
+  passo();
+  el._t = setInterval(passo, 32);
 }
 
 /* ---------- a batalha é um filme em duas partes, com a voz do canal. T = segundo da montagem.
@@ -650,6 +652,7 @@ function show(p) {
   $("stage").dataset.state = p;
   for (const el of document.querySelectorAll("#ctl .panel"))
     el.hidden = el.id !== p;
+  $("pinPulse").classList.remove("marcado");
   $("zoom").hidden = !guessing;
   $("stageCredit").hidden = guessing || p === "pRes";
   $("coords").hidden = true;
@@ -664,17 +667,11 @@ function show(p) {
         ? "Guadalcanal, nas Ilhas Salomão"
         : "Recriação da Batalha de Guadalcanal, com narração e legendas.",
   );
-  if (p === "pIntro") typePlaque($("introPlaque"), "13 DE NOVEMBRO DE 1942");
-  if (p === "pRes") typePlaque($("resPlaque"), "ILHA DE GUADALCANAL", "Ilhas Salomão");
-  if (p === "pDec")
-    typePlaque($("decPlaque"), "13 DE NOVEMBRO DE 1942", "Mar de Guadalcanal");
-  if (p === "pDecR")
-    typePlaque($("decRPlaque"), "13 DE NOVEMBRO DE 1942", "Mar de Guadalcanal");
-  if (p === "pEnd")
-    typePlaque($("endPlaque"), "SEXTA-FEIRA 13", "Novembro de 1942");
+  const placa = $(p === "pIntro" ? "head" : p).querySelector(".plaque:not(#clk)");
+  if (placa) datilografa(placa);
   cena();
   $(p).tabIndex = -1;
-  $(p).focus({ preventScroll: true });
+  (guessing ? cv : $(p)).focus({ preventScroll: true });
   window.scrollTo(0, 0);
   size();
 }
@@ -682,7 +679,7 @@ function show(p) {
 function flyTo(c, ms = 1800, cb) {
   const dx = near(cam.x, c.x);
   cam.x = dx;
-  if (still) ms = 0;
+  if (still || root.hasAttribute("data-teclado")) ms = 0;
   fly = { a: { ...cam }, b: c, t: 0, ms, cb };
   dirty = true;
 }
@@ -721,6 +718,7 @@ function confirm_() {
   $("coords").hidden = true;
   pin = null;
   $("ok").disabled = true;
+  $("pinPulse").classList.remove("marcado");
   list();
   dirty = true;
   if (d < NEAR || tries.length === 3) reveal();
@@ -730,21 +728,6 @@ function confirm_() {
   }
 }
 
-function countUp(el, end) {
-  clearInterval(el._t);
-  if (still || !end) {
-    el.textContent = nf(end);
-    return;
-  }
-  const t0 = performance.now();
-  el.textContent = "0";
-  el._t = setInterval(() => {
-    const k = cl((performance.now() - t0) / 1100, 0, 1);
-    el.textContent = nf(end * (1 - (1 - k) ** 3));
-    if (k >= 1) clearInterval(el._t);
-  }, 32);
-}
-
 function reveal(quick) {
   $("ttl").textContent = "Batalha de Guadalcanal";
   phase = "res";
@@ -752,7 +735,7 @@ function reveal(quick) {
   show("pRes");
   $("zoom").hidden = true;
   const b = best();
-  countUp($("pts"), score());
+  conta($("pts"), score());
   $("verdict").textContent = !b
     ? "Era aqui"
     : b.d < 50
@@ -775,10 +758,10 @@ function reveal(quick) {
     y0 = b ? my(b.p[1]) : my(MID[1]),
     y1 = my(MID[1]);
   const desktop = innerWidth >= 900;
-  const leftPad = desktop ? 48 + Math.min(520, W * 0.44) + 72 : 56;
+  const leftPad = desktop ? $("overlay").getBoundingClientRect().right + 56 : 44;
   const rightPad = desktop ? 64 : 56;
   const topPad = desktop ? 96 : 74;
-  const botPad = desktop ? 72 : 52;
+  const botPad = desktop ? 72 : 88;
   const availW = Math.max(160, W - leftPad - rightPad);
   const availH = Math.max(140, H - topPad - botPad);
   const spanX = Math.max(14, Math.abs(g - MID[0]) * 1.18);
@@ -805,7 +788,7 @@ function buildTicks() {
 }
 
 function replay(el, cls) {
-  if (still) return;
+  if (still || root.hasAttribute("data-teclado")) return;
   el.classList.remove(cls);
   void el.offsetWidth;
   el.classList.add(cls);
@@ -849,15 +832,15 @@ function cap() {
     m = ultimo(MARCOS);
   if (m !== marco) {
     marco = m;
-    typePlaque($("clk"), MARCOS[m][1]);
+    $("clk").textContent = MARCOS[m][1];
+    datilografa($("clk"));
   }
   if (f !== fala) {
     fala = f;
     $("cap").textContent = FALAS[f][1];
-    replay($("cap"), "entra");
   }
   $("seek").value = T;
-  $("seekFill").style.width = cl((T / END) * 100, 0, 100) + "%";
+  $("seekFill").style.transform = `scaleX(${cl(T / END, 0, 1)})`;
   const sec = Math.floor(T),
     time = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
   if ($("time").textContent !== time) {
@@ -1084,11 +1067,19 @@ const place = (x, y) => {
     )
     .join(" · ");
   $("coords").hidden = false;
+  // Um único pulso parte do ponto tocado. A marca geográfica continua no mapa.
+  if (!still && !root.hasAttribute("data-teclado")) {
+    const pulse = $("pinPulse");
+    pulse.style.left = x + "px";
+    pulse.style.top = y + "px";
+    replay(pulse, "marcado");
+  }
   $("ok").disabled = false;
   dirty = true;
 };
 cv.addEventListener("pointerdown", (e) => {
   if (phase !== "guess") return;
+  $("pinPulse").classList.remove("marcado");
   cv.setPointerCapture(e.pointerId);
   ptr.set(e.pointerId, [e.clientX, e.clientY]);
   if (ptr.size === 1) moved = 0;

@@ -1,5 +1,5 @@
 import { api, copy, event, remember, session, uuid, isDemo } from "./api.js";
-import { pauseBattle, syncLoginVisibility, typePlaque } from "./batalha.js";
+import { datilografa, pauseBattle, syncLoginVisibility } from "./batalha.js";
 import { videoURL } from "./media/previa.js";
 
 const $ = (id) => document.getElementById(id);
@@ -14,28 +14,6 @@ let page = "stage",
 let order = remember("pedido"),
   draft = remember("tentativa");
 event("abriu", "guadalcanal");
-
-function typeCode(el, text) {
-  if (el._t) clearInterval(el._t);
-  el.dataset.value = text || "";
-  if (matchMedia("(prefers-reduced-motion:reduce)").matches || !text) {
-    el.classList.remove("is-typing");
-    el.textContent = text;
-    return;
-  }
-  el.textContent = "";
-  el.classList.add("is-typing");
-  let i = 0;
-  el._t = setInterval(() => {
-    i++;
-    el.textContent = text.slice(0, i);
-    if (i >= text.length) {
-      clearInterval(el._t);
-      el._t = 0;
-      setTimeout(() => el.classList.remove("is-typing"), 700);
-    }
-  }, 26);
-}
 
 function show(id) {
   clearTimeout(timer);
@@ -52,16 +30,12 @@ function show(id) {
   if (id === "stage") syncLoginVisibility();
   $("back").hidden = id === "stage";
   $("paid").replaceChildren();
-  if ($("code")._t) clearInterval($("code")._t);
-  $("code").classList.remove("is-typing");
+  $("input").removeAttribute("aria-invalid");
   $("code").textContent = "";
-  delete $("code").dataset.value;
   for (const panel of document.querySelectorAll("#pages .panel"))
     panel.hidden = panel.id !== id;
-  if (id === "intro")
-    typePlaque($("stalinPlaque"), "CASA DE PAVLOV", "Praça 9 de Janeiro");
-  if (id === "dilemma")
-    typePlaque($("dilemmaPlaque"), "CASA DE PAVLOV", "Praça 9 de Janeiro");
+  const placa = id !== "stage" && $(id).querySelector(".plaque");
+  if (placa) datilografa(placa);
   const el =
     id === "stage"
       ? document.querySelector("#ctl .panel:not([hidden])")
@@ -87,6 +61,7 @@ function neve(on) {
   let before = 0;
   const step = (now) => {
     nevando = requestAnimationFrame(step);
+    if (now - before < 1000 / 30) return;
     const dt = Math.min(0.05, (now - (before || now)) / 1000);
     before = now;
     const d = Math.min(2, devicePixelRatio || 1),
@@ -125,9 +100,16 @@ function run(button, task) {
   button.disabled = true;
   button.setAttribute("aria-busy", "true");
   $("error").textContent = "";
+  $("input").removeAttribute("aria-invalid");
   task(view)
     .catch((e) => {
-      if (view === revision) $("error").textContent = e.message;
+      if (view !== revision) return;
+      $("error").textContent = e.message;
+      if (page === "signIn") {
+        if (e instanceof RangeError || e.status === 401)
+          $("input").setAttribute("aria-invalid", "true");
+        $("input").focus();
+      }
     })
     .finally(() => {
       button.disabled = false;
@@ -173,6 +155,8 @@ function choose(option) {
 }
 async function loadOffer() {
   const current = revision;
+  const selected = $(choice === "porao" ? "low" : "high");
+  selected.setAttribute("aria-busy", "true");
   $("low").disabled = $("high").disabled = true;
   try {
     const { produtos } = await api("catalogo");
@@ -207,6 +191,7 @@ async function loadOffer() {
     if (current === revision)
       notice("Oferta indisponível", e.message, loadOffer);
   } finally {
+    selected.removeAttribute("aria-busy");
     $("low").disabled = $("high").disabled = false;
   }
 }
@@ -272,7 +257,7 @@ async function poll(manual = false) {
         remember("pedido", order);
       }
       show("approved");
-      typeCode($("code"), data.codigo_acesso);
+      $("code").textContent = data.codigo_acesso;
       $("copyCode").querySelector("span").textContent = "Copiar código";
     } else if (["recusado", "expirado", "estornado"].includes(data.status)) {
       clearOrder();
@@ -310,7 +295,7 @@ function clearOrder() {
 $("check").onclick = () => poll(true);
 window.addEventListener("focus", () => poll());
 $("copyCode").onclick = async () => {
-  const codeText = $("code").dataset.value || $("code").textContent;
+  const codeText = $("code").textContent;
   const done = await copy(codeText);
   if (page !== "approved") return;
   if (!done) window.getSelection().selectAllChildren($("code"));
@@ -334,6 +319,10 @@ function login() {
     .catch(() => {});
 }
 $("login").onclick = $("access").onclick = $("useCode").onclick = login;
+$("input").oninput = () => {
+  $("input").removeAttribute("aria-invalid");
+  $("error").textContent = "";
+};
 $("signIn").onsubmit = (e) => {
   e.preventDefault();
   authenticate(
@@ -342,12 +331,12 @@ $("signIn").onsubmit = (e) => {
   );
 };
 $("enter").onclick = () =>
-  authenticate($("enter"), $("code").dataset.value || $("code").textContent);
+  authenticate($("enter"), $("code").textContent);
 function authenticate(button, code) {
   run(button, async (current) => {
     const codigo = code.toUpperCase().replace(/[-\s]/g, "");
     if (!/^PROSA[A-HJKM-NP-Z2-9]{12}$/.test(codigo))
-      throw new Error("Confira as 12 letras e números depois de PROSA.");
+      throw new RangeError("Confira as 12 letras e números depois de PROSA.");
     const data = await api("acesso", { body: { codigo } });
     if (current !== revision) return;
     $("input").value = "";

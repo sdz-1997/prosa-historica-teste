@@ -44,10 +44,8 @@
   --osso: #efe9cf;
   --osso-marca: #f3e9d7;
   --osso-sec: rgba(243, 233, 215, 0.8);
-  --osso-suave: rgba(243, 233, 215, 0.62);
   --vinho: #6b1e2b;
   --vinho-claro: #7d2a38;
-  --vinho-escuro: #4a121d;
   --dourado: #e3b25a;
   --dourado-vivo: #edbe6b;
   --vermelho: #d8505a;
@@ -165,11 +163,7 @@ button,
   cursor: pointer;
   touch-action: manipulation;
   text-decoration: none;
-  transition:
-    background-color 150ms var(--ease),
-    color 150ms var(--ease),
-    border-color 150ms var(--ease),
-    transform 150ms var(--ease);
+  transition: transform 140ms var(--ease);
 }
 
 button:disabled {
@@ -178,12 +172,21 @@ button:disabled {
   cursor: default;
 }
 
-button:enabled:active,
-.button:active {
-  transform: scale(0.98);
+html:not([data-teclado]) :is(button:enabled, .button):active {
+  transform: scale(0.97);
+  transition-duration: 100ms;
 }
 
-@media (hover: hover) {
+/* A resposta ao toque é nossa: sem o retângulo azul do Android. */
+button, a, input, canvas {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button[aria-busy="true"] {
+  cursor: progress;
+}
+
+@media (hover: hover) and (pointer: fine) {
   button:enabled:hover,
   .button:hover {
     background: var(--dourado-vivo);
@@ -219,9 +222,7 @@ button:enabled:active,
   align-items: center;
   justify-content: center;
   flex: none;
-  transition:
-    background-color 150ms var(--ease),
-    color 150ms var(--ease);
+  transition: transform 150ms var(--ease);
 }
 
 .opt-arrow svg {
@@ -229,25 +230,25 @@ button:enabled:active,
   height: 18px;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .option:enabled:hover {
     background: #f8f4e4;
   }
   .option:enabled:hover .opt-arrow {
+    transform: translateX(2px);
     background: var(--vinho);
     color: var(--osso-marca);
   }
 }
 
 .option:enabled:active,
-.option.chosen {
+.option[aria-busy="true"] {
   background: var(--vinho);
   color: var(--osso-marca);
-  transform: scale(0.98);
 }
 
 .option:enabled:active .opt-arrow,
-.option.chosen .opt-arrow {
+.option[aria-busy="true"] .opt-arrow {
   background: rgba(243, 233, 215, 0.2);
   color: var(--osso-marca);
 }
@@ -269,7 +270,7 @@ button:enabled:active,
   font-size: 16px;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .plain:enabled:hover {
     background: transparent;
     color: var(--dourado);
@@ -289,7 +290,7 @@ button:enabled:active,
   white-space: nowrap;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .pill-nav:enabled:hover {
     background: rgba(11, 10, 31, 0.84);
     color: var(--dourado);
@@ -308,31 +309,13 @@ button:enabled:active,
   color: var(--tinta);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .circle-play:enabled:hover {
     background: #ffffff;
   }
 }
 
-.circle-snd {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0;
-  border-radius: var(--r-pill);
-  background: var(--tinta-elevada);
-  color: var(--osso-marca);
-  border: 1px solid rgba(243, 233, 215, 0.14);
-}
-
-@media (hover: hover) {
-  .circle-snd:enabled:hover {
-    background: #1f1e42;
-    color: var(--dourado);
-  }
-}
-
+.circle-snd,
 .circle-close {
   width: 48px;
   height: 48px;
@@ -345,7 +328,8 @@ button:enabled:active,
   border: 1px solid rgba(243, 233, 215, 0.14);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
+  .circle-snd:enabled:hover,
   .circle-close:enabled:hover {
     background: #1f1e42;
     color: var(--dourado);
@@ -355,6 +339,7 @@ button:enabled:active,
 :focus-visible {
   outline: 3px solid var(--dourado);
   outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--tinta);
 }
 
 .panel > .plain {
@@ -441,40 +426,30 @@ button:enabled:active,
   font-family: var(--font-mono);
 }
 
+.falta {
+  color: transparent;
+}
+
+.falta.cursor::before {
+  content: "";
+  position: absolute;
+  width: 0.5em;
+  height: 1em;
+  margin-top: 0.12em;
+  background: var(--tinta);
+  border-radius: 2px;
+}
+
 .plaque-main {
   font: 700 15px / 1.25 var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
-/* Horas mantêm "h" minúsculo (10h22, 7h15, 4h30), sem text-transform */
-.plaque-time .plaque-main {
-  text-transform: none;
-  letter-spacing: 0.01em;
-}
-
 .plaque-sub {
-  font: 400 13px / 1.25 var(--font-mono);
+  font: 400 14px / 1.25 var(--font-mono);
   color: #24223a;
   margin-top: 2px;
-}
-
-.plaque.is-typing .plaque-cursor-target::after {
-  content: "";
-  display: inline-block;
-  width: 0.54em;
-  height: 0.95em;
-  background: var(--tinta);
-  border-radius: 2px;
-  vertical-align: -0.1em;
-  margin-left: 3px;
-  animation: cursor-blink 0.55s steps(1) infinite;
-}
-
-@keyframes cursor-blink {
-  50% {
-    opacity: 0;
-  }
 }
 
 /* ---------- Palco da batalha: janela de filme/mapa em cima + folha arredondada em tinta embaixo ---------- */
@@ -482,7 +457,6 @@ button:enabled:active,
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100svh;
   min-height: 100svh;
   width: 100%;
   overflow: hidden;
@@ -491,36 +465,11 @@ button:enabled:active,
 
 #scene {
   position: relative;
-  flex: 1 1 56svh;
+  flex: 1 1 auto;
   min-height: 220px;
   width: 100%;
   background: var(--tinta);
   overflow: hidden;
-}
-
-#stage[data-state="pIntro"] #scene {
-  flex: 1 1 60svh;
-}
-
-#stage[data-state="pGuess"] #scene {
-  flex: 1 1 58svh;
-}
-
-#stage[data-state="pRes"] #scene {
-  flex: 1 1 54svh;
-}
-
-#stage[data-state="pBat"] #scene {
-  flex: 1 1 56svh;
-}
-
-#stage[data-state="pDec"] #scene,
-#stage[data-state="pDecR"] #scene {
-  flex: 1 1 44svh;
-}
-
-#stage[data-state="pEnd"] #scene {
-  flex: 1 1 46svh;
 }
 
 #map,
@@ -550,7 +499,8 @@ button:enabled:active,
 
 #cv:focus-visible {
   outline: 3px solid var(--dourado);
-  outline-offset: -4px;
+  outline-offset: -5px;
+  box-shadow: none;
 }
 
 #cv:focus-visible + #zoom + #sight {
@@ -594,7 +544,7 @@ button:enabled:active,
   padding: 0;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   #zoom button:enabled:hover {
     background: var(--tinta);
     color: var(--dourado);
@@ -796,7 +746,7 @@ button:enabled:active,
 .lead {
   font-size: 19px;
   line-height: 1.45;
-  color: var(--osso-sec);
+  color: var(--osso-marca);
   max-width: 36ch;
 }
 
@@ -845,8 +795,13 @@ button:enabled:active,
 #tries {
   display: grid;
   gap: 4px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--osso-sec);
+}
+
+#tries div:last-child {
+  color: var(--osso);
+  font-weight: 700;
 }
 
 #tries i {
@@ -868,7 +823,7 @@ button:enabled:active,
   padding-inline: 20px;
 }
 
-/* Resultado: um destaque dourado (o botão); número grande fica em osso */
+/* Resultado e preço */
 .number {
   font-size: clamp(56px, 14vw, 96px);
   color: var(--osso-marca);
@@ -899,16 +854,18 @@ button:enabled:active,
 }
 
 #clk {
-  font-size: 16px;
-  line-height: 1.2;
+  font: 700 15px / 1.25 var(--font-mono);
+  letter-spacing: 0.01em;
 }
 
 #cap {
   font-size: 19px;
-  line-height: 1.45;
+  line-height: 1.4;
   color: var(--osso-marca);
   max-width: 58ch;
-  min-height: 4.35em;
+  min-height: 4.2em;
+  text-wrap: pretty;
+  align-content: center;
 }
 
 /* Linha do tempo: 6px redonda, puxador redondo de 22px, botões circulares */
@@ -957,7 +914,9 @@ button:enabled:active,
   left: 0;
   top: 0;
   bottom: 0;
-  width: 0%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
   border-radius: var(--r-pill);
   background: var(--dourado);
 }
@@ -1019,7 +978,7 @@ button:enabled:active,
   border-radius: var(--r-pill);
 }
 
-/* ---------- Decisão de Nagumo e resposta ---------- */
+/* ---------- Decisão e resposta ---------- */
 #pDec h2,
 #pDecR h2 {
   font-size: clamp(32px, 8vw, 44px);
@@ -1033,7 +992,7 @@ button:enabled:active,
   line-height: 1.45;
 }
 
-/* ---------- Desfecho (4 a 1 em osso; botão em dourado; dois níveis de links) ---------- */
+/* ---------- Desfecho ---------- */
 #pEnd h2 {
   font-size: clamp(56px, 14vw, 96px);
   color: var(--osso-marca);
@@ -1152,17 +1111,18 @@ button:enabled:active,
 
 .story[data-page="intro"] .art img,
 .story[data-page="dilemma"] .art img {
-  animation: stalin-zoom 28s linear forwards;
-  transform-origin: 54% 44%;
+  transform-origin: 62% 42%;
+  animation:
+    chegada 440ms var(--ease),
+    aproxima 26s ease-out forwards;
 }
 
-@keyframes stalin-zoom {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.09);
-  }
+@keyframes aproxima {
+  to { scale: 1.07; }
+}
+
+@keyframes chegada {
+  from { opacity: 0.6; transform: scale(1.025); }
 }
 
 /* Celular Stalingrado: pintura em cima + folha arredondada em tinta subindo por cima */
@@ -1171,13 +1131,12 @@ button:enabled:active,
   background: var(--tinta);
   display: flex;
   flex-direction: column;
-  height: 100svh;
   min-height: 100svh;
 }
 
 .story[data-page="intro"] .art,
 .story[data-page="dilemma"] .art {
-  flex: 1 1 52svh;
+  flex: 1 1 auto;
   min-height: 220px;
 }
 
@@ -1314,11 +1273,7 @@ button:enabled:active,
   line-height: 1.5;
 }
 
-#pitch {
-  color: var(--osso-sec);
-}
-
-#pages #price {
+#offer .number {
   font-size: clamp(48px, 12vw, 72px);
   color: var(--dourado);
   line-height: 1;
@@ -1363,18 +1318,6 @@ button:enabled:active,
   overflow-wrap: anywhere;
 }
 
-.plaque-code.is-typing::after {
-  content: "";
-  display: inline-block;
-  width: 0.54em;
-  height: 0.95em;
-  background: var(--tinta);
-  border-radius: 2px;
-  vertical-align: -0.1em;
-  margin-left: 4px;
-  animation: cursor-blink 0.55s steps(1) infinite;
-}
-
 #input {
   width: 100%;
   background: var(--osso);
@@ -1388,7 +1331,7 @@ button:enabled:active,
 }
 
 #input::placeholder {
-  color: rgba(11, 10, 31, 0.45);
+  color: rgba(11, 10, 31, 0.65);
 }
 
 #input:focus {
@@ -1426,7 +1369,6 @@ button:enabled:active,
   height: 100%;
   object-fit: cover;
   object-position: 54% 40%;
-  transition: transform 250ms var(--ease);
 }
 
 .battle-cover::before {
@@ -1460,7 +1402,7 @@ button:enabled:active,
   color: var(--osso-marca);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .battle-cover:enabled:hover {
     background: var(--tinta);
     border-color: var(--dourado);
@@ -1557,45 +1499,47 @@ button:enabled:active,
   padding: 6px 0;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   #sources a:hover {
     color: var(--dourado);
   }
 }
 
-.sources-note {
-  color: var(--osso-suave);
-  font-size: 14px;
-}
-
-/* ---------- Refino: movimento, próxima batalha e oferta ---------- */
+/* Cada mudança de cena traz a leitura em um bloco. O vídeo mantém o corte seco. */
 @keyframes entra {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
+  from { opacity: 0; transform: translateY(8px); }
 }
 
-.panel:not(#pBat):not(#pGuess) > *,
-#stage[data-state="pIntro"] #head > * {
-  animation: entra 480ms var(--ease) backwards;
+@keyframes aparece {
+  from { opacity: 0; }
 }
 
-.panel:not(#pBat) > :nth-child(2),
-#stage[data-state="pIntro"] #ttl {
-  animation-delay: 60ms;
+#head, #ctl .panel:not(#pBat), #pages .panel:not(#offer), #sources[open] {
+  animation: entra 240ms var(--ease);
 }
 
-.panel:not(#pBat) > :nth-child(3) {
-  animation-delay: 110ms;
+#pBat, #coords, #tries div:last-child, #sources[open]::backdrop {
+  animation: aparece 160ms var(--ease);
 }
 
-.panel:not(#pBat) > :nth-child(n + 4) {
-  animation-delay: 160ms;
+#pinPulse {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  margin: -20px;
+  border: 2px solid var(--osso);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
 }
 
-#cap.entra {
-  animation: entra 380ms var(--ease);
+#pinPulse.marcado {
+  animation: marca 280ms var(--ease);
+}
+
+@keyframes marca {
+  from { opacity: 1; transform: scale(0.95); }
+  to { opacity: 0; transform: scale(1.8); }
 }
 
 @keyframes abalo {
@@ -1613,8 +1557,7 @@ button:enabled:active,
   }
 }
 
-#scene.abalo #film,
-#scene.abalo #map {
+#scene.abalo #film {
   animation: abalo 460ms ease-out;
 }
 
@@ -1708,12 +1651,6 @@ button:enabled:active,
   font-weight: 700;
 }
 
-#offer .number {
-  font-size: clamp(48px, 12vw, 72px);
-  color: var(--dourado);
-  line-height: 1;
-}
-
 #offer .number small {
   color: var(--osso-marca);
 }
@@ -1773,8 +1710,7 @@ button:enabled:active,
 
   /* Batalha no computador: janela de filme/mapa em cima + folha arredondada (36px) ~200px embaixo */
   #stage[data-state="pBat"] #scene {
-    flex: 1 1 auto;
-    min-height: 380px;
+    min-height: min(48svh, 380px);
   }
 
   #stage[data-state="pBat"] #stageCredit {
@@ -1783,24 +1719,34 @@ button:enabled:active,
   }
 
   #stage[data-state="pBat"] #overlay {
-    flex: 0 0 auto;
-    min-height: 204px;
     margin-top: -36px;
     padding: 20px var(--pad) 20px;
   }
 
+  #pBat {
+    width: min(100%, clamp(920px, 76vw, 1520px));
+    margin-inline: auto;
+    gap: 10px;
+  }
   #stage[data-state="pBat"] #clk {
     margin-top: -40px;
+    justify-self: center;
+    font-size: clamp(16px, 1.1vw, 22px);
   }
-
-  #stage[data-state="pBat"] #cap {
-    font-size: 21px;
-    min-height: 2.9em;
-    max-width: 64ch;
+  #cap {
+    font-size: clamp(24px, 1.85vw, 38px);
+    line-height: 1.3;
+    min-height: 2.6em;
+    width: min(100%, 56ch);
+    max-width: none;
+    justify-self: center;
+    text-align: center;
+    text-wrap: balance;
   }
-
-  #stage[data-state="pBat"] .bat-bar {
+  .bat-bar { gap: 16px; }
+  .timeline {
     gap: 16px;
+    font-size: clamp(16px, 1.1vw, 22px);
   }
 
   /* Abertura, Palpite, Resultado, Decisão e Desfecho no computador: tela cheia com véu leve só atrás do texto */
@@ -1850,33 +1796,17 @@ button:enabled:active,
       );
   }
 
-  #stage[data-state="pGuess"] #head,
-  #stage[data-state="pGuess"] #pGuess {
-    max-width: 460px;
-  }
-
   #stage[data-state="pGuess"] #head {
     margin-bottom: 12px;
   }
 
   #stage[data-state="pGuess"] #ttl {
-    font-size: 46px;
+    font-size: clamp(34px, 3vw, 46px);
   }
 
   #stage[data-state="pGuess"] #coords {
     top: 196px;
     bottom: auto;
-  }
-
-  #stage[data-state="pIntro"] #head,
-  #stage[data-state="pIntro"] #pIntro,
-  #stage[data-state="pRes"] #pRes,
-  #stage[data-state="pEnd"] #pEnd {
-    max-width: 500px;
-  }
-
-  #ttl {
-    font-size: clamp(56px, 5vw, 76px);
   }
 
   .lead {
@@ -1889,8 +1819,7 @@ button:enabled:active,
 
   #pIntro #startGame,
   #pRes #go,
-  #pDecR #dGo,
-  #pEnd #preview {
+  #pDecR #dGo {
     width: auto;
     justify-self: start;
     min-width: 240px;
@@ -1898,7 +1827,7 @@ button:enabled:active,
 
   #pDec h2,
   #pDecR h2 {
-    font-size: 46px;
+    font-size: clamp(36px, 3.25vw, 52px);
   }
 
   /* Folha solta e arredondada no computador: texto nunca fica em cima do desenho */
@@ -1930,10 +1859,6 @@ button:enabled:active,
     padding-right: clamp(48px, 6vw, 108px);
   }
 
-  #stage:is([data-state="pDec"], [data-state="pDecR"]) #ctl {
-    width: auto;
-  }
-
   #stage:is([data-state="pGuess"], [data-state="pRes"], [data-state="pDec"], [data-state="pDecR"], [data-state="pEnd"])
     #scrim {
     background: linear-gradient(
@@ -1953,7 +1878,7 @@ button:enabled:active,
   .story[data-page="intro"],
   .story[data-page="dilemma"] {
     display: grid;
-    grid-template: "scene" 100svh / 100%;
+    grid-template: "scene" minmax(100svh, auto) / 100%;
     height: auto;
   }
 
@@ -2029,7 +1954,7 @@ button:enabled:active,
   /* Oferta no computador: pintura 60% à esquerda, folha vinho 40% sobrepondo com canto arredondado 36px */
   .story:is([data-page="offer"], [data-page="content"]) {
     display: grid;
-    grid-template: "art pages" 100svh / 60% 40%;
+    grid-template: "art pages" minmax(100svh, auto) / 60% 40%;
   }
 
   .story:is([data-page="offer"], [data-page="content"]) .art {
@@ -2147,23 +2072,7 @@ button:enabled:active,
 
   #scene {
     min-height: 120px;
-    flex-basis: 40svh;
   }
-
-  #stage[data-state="pIntro"] #scene {
-    flex-basis: 46svh;
-  }
-
-  #stage[data-state="pBat"] #scene {
-    flex-basis: 42svh;
-  }
-
-  #stage[data-state="pDec"] #scene,
-  #stage[data-state="pDecR"] #scene,
-  #stage[data-state="pEnd"] #scene {
-    flex-basis: 32svh;
-  }
-
   #overlay {
     padding-top: 20px;
     padding-bottom: 12px;
@@ -2184,14 +2093,12 @@ button:enabled:active,
   }
 
   #cap {
-    min-height: 3.4em;
     font-size: 17px;
   }
 
   .story[data-page="intro"] .art,
   .story[data-page="dilemma"] .art {
     min-height: 120px;
-    flex-basis: 36svh;
   }
 }
 
@@ -2209,22 +2116,6 @@ button:enabled:active,
   .story[data-page="dilemma"] .art {
     flex: 0 0 42svh;
     min-height: 160px;
-  }
-}
-
-/* ---------- Movimento reduzido ---------- */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
-  .story[data-page="intro"] .art img,
-  .story[data-page="dilemma"] .art img {
-    animation: none !important;
-    transform: none !important;
   }
 }
 
@@ -2257,11 +2148,11 @@ button:enabled:active,
 @media (min-width: 900px) {
   #stage[data-state="pIntro"] #head,
   #stage[data-state="pIntro"] #pIntro {
-    max-width: 600px;
+    max-width: min(48vw, 720px);
   }
 
   #stage[data-state="pIntro"] #ttl {
-    font-size: clamp(72px, 7vw, 116px);
+    font-size: clamp(62px, 6.8vw, 128px);
     line-height: 0.96;
   }
 
@@ -2270,21 +2161,8 @@ button:enabled:active,
     gap: 20px;
   }
 
-  #stage #pEnd #preview {
-    width: 100%;
-  }
-
   #verdict {
     font-size: 48px;
-  }
-}
-
-
-@media (prefers-reduced-motion: reduce) {
-  .panel > *,
-  #head > *,
-  #scene::after {
-    animation: none !important;
   }
 }
 
@@ -2299,6 +2177,108 @@ button:enabled:active,
   }
 }
 
-#stage[data-state="pIntro"] .lead {
-  color: var(--osso-marca);
+/* Nas telas médias a legenda ocupa a mesma coluna dos controles. */
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 521px) {
+  #stage, .story:is([data-page="intro"], [data-page="dilemma"]) { --pad: 32px; }
+  #cap { font-size: 22px; min-height: 2.8em; }
+  #pIntro .cta-group { justify-content: flex-start; gap: 20px; }
+  #pIntro #startGame, #pDecR #dGo, #intro #advance, #pRes #go {
+    width: auto;
+    min-width: 240px;
+  }
+  .lead, #msg, #pDec p, #pDecR p, #pEnd p { max-width: 56ch; }
+  #pDec .options, #dilemma .options { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 389px) {
+  #pGuess .actions { gap: 8px; }
+  #pGuess #ok { font-size: 17px; padding-inline: 12px; }
+  .end-primary-links, .end-quiet-links { column-gap: 12px; }
+  .proxima { gap: 10px; padding-right: 12px; }
+  .proxima img { width: 76px; height: 64px; }
+  .proxima-nome { font-size: 24px; }
+  #clk { font-size: 14px; }
+  #pEnd h2 { font-size: 52px; }
+}
+
+/* Celular deitado. O filme de 4:5 cabe ao lado das escolhas, sem cortar os rostos. */
+@media (min-width: 610px) and (max-width: 899px) and (max-height: 520px) {
+  #stage, .story:is([data-page="intro"], [data-page="dilemma"]) {
+    display: grid;
+    grid-template-columns: 43% 57%;
+    overflow: visible;
+  }
+  #stage #scene, .story:is([data-page="intro"], [data-page="dilemma"]) .art {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    border-radius: 0 var(--r-card) var(--r-card) 0;
+  }
+  #stage #overlay, .story:is([data-page="intro"], [data-page="dilemma"]) #pages {
+    margin: 0;
+    align-self: center;
+    padding: 68px max(20px, env(safe-area-inset-right)) 16px 20px;
+  }
+  #stage:is([data-state="pBat"], [data-state="pDec"], [data-state="pDecR"]) #overlay {
+    padding-block: 16px;
+  }
+  #stage[data-state="pBat"] #clk { margin: 0; }
+  #cap { font-size: 20px; min-height: 5.6em; }
+  #stage[data-state] #stageCredit, .story:is([data-page="intro"], [data-page="dilemma"]) .art .credit {
+    top: auto;
+    bottom: 12px;
+  }
+  #head, .group-head, #pages :is(#intro, #dilemma), .options { gap: 8px; }
+  #stage #ttl, #stage[data-state="pGuess"] #ttl, #pDec h2, #pDecR h2, #verdict, #pages :is(#intro, #dilemma) h1 { font-size: 30px; }
+  #pEnd h2, #pRes .number { font-size: 42px; }
+  .lead, #msg, #pDec p, #pDecR p, #pages :is(#intro, #dilemma) p { font-size: 17px; line-height: 1.32; }
+  .plaque { padding: 6px 12px; }
+  .plaque-main { font-size: 14px; }
+  .option { padding-block: 8px; }
+  #pGuess #ok { padding-inline: 12px; font-size: 17px; }
+  #pGuess .actions, #stage .cta-group, #intro .cta-group { gap: 8px; margin-top: 0; }
+  #coords { bottom: 14px; }
+  #zoom { top: 72px; }
+  #pEnd .proxima img { width: 76px; height: 56px; }
+}
+
+/* Leitura à distância. A oferta conserva as proporções aprovadas. */
+@media (min-width: 1700px) and (min-height: 950px) {
+  :root { --leitura: clamp(23px, 1.18vw, 30px); }
+  #stage, #intro, #dilemma, #stage .lead, #msg, #stage button, #pages .option, #intro button {
+    font-size: var(--leitura);
+  }
+  #stage .plain, #stage .nota, #attempt, #tries, .proxima-rotulo,
+  #stage .plaque-main, :is(#intro, #dilemma) .plaque-main {
+    font-size: clamp(18px, 0.94vw, 24px);
+  }
+  #stage .plaque-sub, :is(#intro, #dilemma) .plaque-sub { font-size: 17px; }
+  #stage:is([data-state="pGuess"], [data-state="pRes"], [data-state="pDec"], [data-state="pDecR"], [data-state="pEnd"]) #overlay,
+  .story:is([data-page="intro"], [data-page="dilemma"]) #pages {
+    width: clamp(580px, 32vw, 760px);
+  }
+  #stage .panel, #stage .options { gap: 18px; }
+  #stage[data-state="pGuess"] #ttl, #pDec h2, #pDecR h2, .story[data-page="dilemma"] #pages h1 {
+    font-size: clamp(48px, 2.5vw, 64px);
+  }
+  #stage .option, #pages .option { padding: 20px 24px; }
+  #stage .circle-play, #stage .circle-snd { width: 68px; height: 68px; }
+  .bat-bar svg { width: 26px; height: 26px; }
+  #stage .proxima-nome { font-size: 36px; }
+}
+
+html[data-teclado] :is(.panel, #head, #coords, #tries div, #sources, #pinPulse, .art img),
+html[data-teclado] #sources::backdrop {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, #sources::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+  html:not([data-teclado]) :is(button:enabled, .button):active,
+  .option:enabled:hover .opt-arrow {
+    transform: none;
+  }
 }

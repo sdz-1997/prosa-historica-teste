@@ -146,8 +146,9 @@
               <button id="zin" aria-label="Aproximar mapa">+</button
               ><button id="zout" aria-label="Afastar mapa">−</button>
             </div>
+            <div id="pinPulse" aria-hidden="true"></div>
             <div id="sight" aria-hidden="true"></div>
-            <output id="coords" aria-live="off" hidden></output>
+            <output id="coords" aria-live="polite" hidden></output>
           </div>
 
           <div id="film">
@@ -522,6 +523,7 @@
             <label for="input">Digite ou cole seu código de acesso.</label>
             <input
               id="input"
+              aria-describedby="error"
               autocomplete="off"
               autocapitalize="characters"
               placeholder="PROSA-XXXX-XXXX-XXXX"
@@ -538,7 +540,7 @@
 
           <div class="panel" id="library" hidden>
             <h1>Minhas batalhas</h1>
-            <div id="titles"></div>
+            <div id="titles" aria-live="polite"></div>
             <button class="plain" id="exit">Sair deste aparelho</button>
           </div>
 
