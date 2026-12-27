@@ -477,7 +477,7 @@ button:enabled:active,
   }
 }
 
-/* ---------- Palco de Midway: janela de filme/mapa em cima + folha arredondada em tinta embaixo ---------- */
+/* ---------- Palco da batalha: janela de filme/mapa em cima + folha arredondada em tinta embaixo ---------- */
 #stage {
   position: relative;
   display: flex;
@@ -652,6 +652,34 @@ button:enabled:active,
   z-index: 3;
   visibility: visible;
   opacity: 1;
+}
+
+/* O vídeo está buscando: anel girando no meio da cena */
+#scene::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  top: calc(50% - 26px);
+  left: calc(50% - 26px);
+  width: 52px;
+  height: 52px;
+  border: 5px solid rgba(243, 233, 215, 0.3);
+  border-top-color: var(--osso);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#scene.espera::after {
+  opacity: 1;
+  transition: opacity 200ms 500ms;
+  animation: gira 900ms linear infinite;
+}
+
+@keyframes gira {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 /* Degradê curto na emenda e leve no topo para a marca; filme fica na cor original */
@@ -865,15 +893,8 @@ button:enabled:active,
   width: 100%;
 }
 
-/* ---------- Batalha (68s): plaquinha na emenda + porta-aviões + legenda + linha do tempo redonda ---------- */
+/* ---------- Batalha: plaquinha na emenda + legenda da narração + linha do tempo redonda ---------- */
 #pBat {
-  gap: 12px;
-}
-
-.bat-top {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   gap: 12px;
 }
 
@@ -888,90 +909,6 @@ button:enabled:active,
   color: var(--osso-marca);
   max-width: 58ch;
   min-height: 4.35em;
-}
-
-/* Sete silhuetas de porta-aviões (legíveis para público 35-70 anos) */
-#fleet {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  width: 100%;
-}
-
-.fleet-side {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.fleet-tag {
-  font: 700 15px / 1 var(--font-body);
-  min-width: 56px;
-  color: var(--vermelho);
-}
-
-.fleet-side.us .fleet-tag {
-  color: var(--osso);
-}
-
-.fleet-sep {
-  display: none;
-}
-
-.carrier {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--osso);
-  position: relative;
-}
-
-.ship-icon {
-  width: 32px;
-  height: 16px;
-  stroke: none;
-  fill: currentColor;
-  overflow: visible;
-}
-
-.ship-icon .flame,
-.ship-icon .water {
-  display: none;
-}
-
-.carrier.fire .flame {
-  display: block;
-}
-
-.carrier.gone {
-  color: rgba(239, 233, 207, 0.36);
-}
-
-.carrier.gone .hull-group {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: rotate(-13deg) translateY(3px);
-}
-
-.carrier.gone .water {
-  display: block;
-}
-
-.carrier.gone .ship-name {
-  text-decoration: line-through;
-  text-decoration-color: var(--vermelho);
-  color: rgba(239, 233, 207, 0.52);
-}
-
-.ship-name {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
 }
 
 /* Linha do tempo: 6px redonda, puxador redondo de 22px, botões circulares */
@@ -1631,7 +1568,7 @@ button:enabled:active,
   font-size: 14px;
 }
 
-/* ---------- Refino: movimento, placar, próxima batalha e oferta ---------- */
+/* ---------- Refino: movimento, próxima batalha e oferta ---------- */
 @keyframes entra {
   from {
     opacity: 0;
@@ -1681,21 +1618,6 @@ button:enabled:active,
   animation: abalo 460ms ease-out;
 }
 
-.carrier.fire .flame {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: chama 620ms ease-in-out infinite alternate;
-}
-
-@keyframes chama {
-  from {
-    transform: scale(0.92, 0.86);
-  }
-  to {
-    transform: scale(1.06, 1.16);
-  }
-}
-
 .nota {
   font-size: 16px;
   color: var(--osso-sec);
@@ -1714,15 +1636,6 @@ button:enabled:active,
 #pRes .number {
   font-size: clamp(44px, 11vw, 64px);
   color: var(--dourado);
-}
-
-#placar {
-  display: grid;
-  gap: 8px;
-}
-
-#placar .carrier:not(.gone) {
-  color: var(--osso-marca);
 }
 
 .proxima {
@@ -1876,45 +1789,8 @@ button:enabled:active,
     padding: 20px var(--pad) 20px;
   }
 
-  #stage[data-state="pBat"] .bat-top {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-  }
-
   #stage[data-state="pBat"] #clk {
     margin-top: -40px;
-  }
-
-  #stage[data-state="pBat"] #fleet {
-    flex-direction: row;
-    align-items: center;
-    width: auto;
-    gap: 24px;
-  }
-
-  #stage[data-state="pBat"] .fleet-side {
-    gap: 12px;
-    flex-wrap: nowrap;
-  }
-
-  #stage[data-state="pBat"] .fleet-tag {
-    min-width: auto;
-    font-size: 16px;
-  }
-
-  #stage[data-state="pBat"] .fleet-sep {
-    display: none;
-  }
-
-  #stage[data-state="pBat"] .ship-name {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip: auto;
-    font: 700 16px / 1 var(--font-body);
   }
 
   #stage[data-state="pBat"] #cap {
@@ -2067,10 +1943,10 @@ button:enabled:active,
     );
   }
 
-  /* O quepe boiando fica ao lado da folha, não atrás dela */
+  /* O couraçado em chamas fica ao lado da folha, não atrás dela */
   #stage[data-state="pEnd"] #film {
-    transform: scale(1.62);
-    transform-origin: 0% 60%;
+    transform: scale(1.35);
+    transform-origin: 0% 55%;
   }
 
   /* Stalingrado prévia e decisão no computador: tela cheia, coluna embaixo à DIREITA sobre o entulho */
@@ -2403,16 +2279,11 @@ button:enabled:active,
   }
 }
 
-@media (max-height: 700px) {
-  #placar {
-    display: none;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .panel > *,
   #head > *,
-  .carrier.fire .flame {
+  #scene::after {
     animation: none !important;
   }
 }

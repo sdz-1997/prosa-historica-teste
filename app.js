@@ -1,5 +1,5 @@
 import { api, copy, event, remember, session, uuid, isDemo } from "./api.js";
-import { pauseBattle, syncLoginVisibility, typePlaque } from "./midway.js";
+import { pauseBattle, syncLoginVisibility, typePlaque } from "./batalha.js";
 import { videoURL } from "./media/previa.js";
 
 const $ = (id) => document.getElementById(id);
@@ -13,7 +13,7 @@ let page = "stage",
   authorized = [];
 let order = remember("pedido"),
   draft = remember("tentativa");
-event("abriu", "midway");
+event("abriu", "guadalcanal");
 
 function typeCode(el, text) {
   if (el._t) clearInterval(el._t);

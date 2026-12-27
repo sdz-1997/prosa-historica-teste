@@ -41,13 +41,13 @@
     />
     <link
       rel="preload"
-      href="media/midway/cel/abertura.webp"
+      href="media/guadalcanal/cel/abertura.webp"
       as="image"
       media="(max-width: 899px)"
     />
     <link
       rel="preload"
-      href="media/midway/abertura.webp"
+      href="media/guadalcanal/abertura.webp"
       as="image"
       media="(min-width: 900px)"
     />
@@ -154,11 +154,11 @@
             <picture>
               <source
                 media="(max-width: 899px)"
-                srcset="media/midway/cel/abertura.webp"
+                srcset="media/guadalcanal/cel/abertura.webp"
               />
               <img
                 id="poster"
-                src="media/midway/abertura.webp"
+                src="media/guadalcanal/abertura.webp"
                 alt=""
                 decoding="async"
               />
@@ -186,23 +186,23 @@
         <div id="overlay">
           <div id="head">
             <div class="plaque" id="introPlaque">
-              <span class="plaque-main">4 DE JUNHO DE 1942</span>
+              <span class="plaque-main">13 DE NOVEMBRO DE 1942</span>
             </div>
-            <h1 id="ttl">Batalha de Midway</h1>
+            <h1 id="ttl">Batalha de Guadalcanal</h1>
           </div>
 
           <div id="ctl">
             <div id="pIntro" class="panel">
               <p class="lead">
-                Três porta-aviões em chamas em poucos minutos. No lugar do
-                almirante, o que você faria?
+                Marinheiros atirando de pistola num couraçado a 18 metros. No
+                comando dos americanos, o que você faria?
               </p>
               <div class="cta-group">
                 <button id="startGame">
                   Jogar grátis
                   <svg aria-hidden="true"><use href="#arrow" /></svg>
                 </button>
-                <span class="nota">Leva uns 3 minutos</span>
+                <span class="nota">Leva uns 4 minutos, com som</span>
               </div>
             </div>
 
@@ -227,8 +227,8 @@
             <div id="pRes" class="panel" hidden>
               <div class="group-head">
                 <div class="plaque" id="resPlaque">
-                  <span class="plaque-main">ATOL DE MIDWAY</span>
-                  <span class="plaque-sub">Pacífico Norte</span>
+                  <span class="plaque-main">ILHA DE GUADALCANAL</span>
+                  <span class="plaque-sub">Ilhas Salomão</span>
                 </div>
                 <h2 id="verdict"></h2>
                 <p class="number">
@@ -245,11 +245,8 @@
             </div>
 
             <div id="pBat" class="panel" hidden>
-              <div class="bat-top">
-                <h2 id="clk" class="plaque plaque-time"></h2>
-                <div id="fleet" aria-label="Situação dos porta-aviões"></div>
-              </div>
-              <p id="cap" aria-live="polite"></p>
+              <h2 id="clk" class="plaque plaque-time"></h2>
+              <p id="cap"></p>
               <div class="bat-bar">
                 <div class="bat-controls">
                   <button
@@ -272,13 +269,13 @@
                       type="range"
                       id="seek"
                       min="0"
-                      max="68"
+                      max="139.15"
                       step="0.1"
                       value="0"
                       aria-label="Momento da batalha"
                     />
                   </div>
-                  <span class="dur">1:08</span>
+                  <span class="dur">2:19</span>
                 </div>
                 <button
                   id="snd"
@@ -295,24 +292,24 @@
             <div id="pDec" class="panel" hidden>
               <div class="group-head">
                 <div class="plaque" id="decPlaque">
-                  <span class="plaque-main">CHUICHI NAGUMO</span>
-                  <span class="plaque-sub">Ponte do Akagi</span>
+                  <span class="plaque-main">13 DE NOVEMBRO DE 1942</span>
+                  <span class="plaque-sub">Mar de Guadalcanal</span>
                 </div>
-                <h2>Você é Nagumo. E agora?</h2>
+                <h2>Você comanda os americanos. E agora?</h2>
               </div>
               <p>
-                Os aviões que voltam de Midway precisam pousar, e a reserva está
-                no meio da troca de armamento.
+                Dois couraçados japoneses vêm no escuro para arrasar a pista.
+                Você só tem cruzadores e contratorpedeiros.
               </p>
               <div class="options">
                 <button id="dA" class="option">
-                  <span>Atacar já, com o que estiver pronto</span>
+                  <span>Enfrentar os couraçados</span>
                   <span class="opt-arrow" aria-hidden="true"
                     ><svg><use href="#chevron" /></svg
                   ></span>
                 </button>
                 <button id="dB" class="option">
-                  <span>Recolher os aviões e atacar com tudo</span>
+                  <span>Recuar e poupar os navios</span>
                   <span class="opt-arrow" aria-hidden="true"
                     ><svg><use href="#chevron" /></svg
                   ></span>
@@ -323,8 +320,8 @@
             <div id="pDecR" class="panel" hidden>
               <div class="group-head">
                 <div class="plaque" id="decRPlaque">
-                  <span class="plaque-main">CHUICHI NAGUMO</span>
-                  <span class="plaque-sub">Ponte do Akagi</span>
+                  <span class="plaque-main">13 DE NOVEMBRO DE 1942</span>
+                  <span class="plaque-sub">Mar de Guadalcanal</span>
                 </div>
                 <h2 id="dT"></h2>
               </div>
@@ -339,15 +336,15 @@
             <div id="pEnd" class="panel" hidden>
               <div class="group-head">
                 <div class="plaque" id="endPlaque">
-                  <span class="plaque-main">FIM DE TARDE</span>
-                  <span class="plaque-sub">4 de junho de 1942</span>
+                  <span class="plaque-main">SEXTA-FEIRA 13</span>
+                  <span class="plaque-sub">Novembro de 1942</span>
                 </div>
-                <h2>4 a 1</h2>
+                <h2>18 metros</h2>
               </div>
-              <div id="placar" aria-hidden="true"></div>
               <p>
-                Em porta-aviões perdidos. Morreram cerca de 3 mil japoneses e
-                307 americanos, e o Japão perdeu a iniciativa no Pacífico.
+                Foi a distância entre um contratorpedeiro americano e o
+                couraçado Hiei. Naquela noite e na manhã seguinte morreram
+                1.439 marinheiros americanos, mas a pista ficou de pé.
               </p>
               <p id="mine"></p>
               <div class="cta-group">
@@ -576,41 +573,40 @@
         role="img"
         aria-label="Mapa da campanha de Pearl Harbor a Okinawa"
       ></canvas>
-      <h3>Fontes de Midway</h3>
+      <h3>Fontes de Guadalcanal</h3>
       <p>
-        As fontes divergem em alguns minutos. Os horários de 6h30 e 9h20 são
-        aproximados.
+        A narração e a animação são do episódio do canal. Os números de mortos
+        e de navios seguem os relatos oficiais americanos.
       </p>
       <nav aria-label="Fontes históricas">
         <a
           target="_blank"
           rel="noopener noreferrer"
-          href="https://www.history.navy.mil/content/dam/nhhc/browse-by-topic/War%20and%20Conflict/WWII/midway-170519.pdf"
-          >Cronologia da Marinha dos EUA</a
+          href="https://www.history.navy.mil/content/dam/nhhc/about-us/leadership/hgram_pdfs/H-Gram_073.pdf"
+          >Marinha dos EUA, H-Gram 073</a
         >
         <a
           target="_blank"
           rel="noopener noreferrer"
-          href="https://history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-006.html"
-          >H-Gram 006</a
+          href="https://www.history.navy.mil/about-us/leadership/director/directors-corner/h-grams/h-gram-012/h-012-1.html"
+          >A noite de 13 de novembro</a
         >
         <a
           target="_blank"
           rel="noopener noreferrer"
-          href="https://www.pacificwar.org/Midway/Nagumo_under_pressure.html"
-          >As decisões de Nagumo</a
+          href="https://www.ibiblio.org/hyperwar/USA/USA-P-Guadalcanal/"
+          >História oficial do Exército dos EUA</a
         >
         <a
           target="_blank"
           rel="noopener noreferrer"
-          href="https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/events/wwii-pac/midway/mid-4n.htm"
-          >O contra-ataque do Hiryu</a
+          href="https://www.ibiblio.org/hyperwar/USMC/USMC-M-Guadalcanal/"
+          >História oficial dos Fuzileiros</a
         >
       </nav>
       <p class="sources-note">
-        Rotas e posições são aproximadas. Navios, aviões e o atol estão fora de
-        escala, e cada avião desenhado representa vários. Mapa de Natural Earth,
-        domínio público.
+        As cenas são recriação em desenho. Mapa de Natural Earth, domínio
+        público.
       </p>
     </dialog>
   </body>
